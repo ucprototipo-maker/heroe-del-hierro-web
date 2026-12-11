@@ -95,30 +95,88 @@
       </section>
 
       <section id="evaluationPage" class="page hidden">
-        <div class="section-toolbar"><div><p class="eyebrow">SEMÁFORO DE ENERGÍA</p><h3>Una nueva observación</h3><p>Marca únicamente las señales observadas en el entorno escolar.</p></div><span class="tag">Ficha de observación</span></div>
+        <div class="section-toolbar evaluation-toolbar">
+          <div>
+            <p class="eyebrow">SEMÁFORO DE ENERGÍA</p>
+            <h3>Nueva evaluación</h3>
+            <p>Registra únicamente las señales que observas en el entorno escolar.</p>
+          </div>
+          <span class="tag">Ficha de observación escolar</span>
+        </div>
+
         <div class="evaluation-layout">
-          <form id="evaluationForm" class="panel form-panel">
-            <div class="form-step-heading"><span class="step-number">01</span><div><b>Identifica al estudiante</b><small>Selecciona a quién corresponde esta observación.</small></div></div>
-            <label class="field-wide">Estudiante<select id="studentSelect" required><option value="">Selecciona un estudiante</option></select></label>
-            <div class="form-divider"><div><b><span class="signal-dot yellow-signal"></span> Señales de alerta temprana</b><small>Observaciones asociadas al nivel amarillo.</small></div><span class="signal-count" id="yellowSignalCount">0 marcadas</span></div>
-            <div class="checks-grid">
-              <label class="check-card"><input type="checkbox" name="tired_quickly"><span class="check-symbol">↗</span><span class="check-copy"><b>Se cansa rápidamente</b><small>Durante educación física o el juego.</small></span></label>
-              <label class="check-card"><input type="checkbox" name="sleepy"><span class="check-symbol">☾</span><span class="check-copy"><b>Sueño o bostezos frecuentes</b><small>Especialmente durante la tarde.</small></span></label>
-              <label class="check-card"><input type="checkbox" name="concentration"><span class="check-symbol">◎</span><span class="check-copy"><b>Dificultad para concentrarse</b><small>Durante las actividades escolares.</small></span></label>
-              <label class="check-card"><input type="checkbox" name="rejects_iron_food"><span class="check-symbol">♧</span><span class="check-copy"><b>Rechaza alimentos con hierro</b><small>Por ejemplo, los de su lonchera.</small></span></label>
+          <form id="evaluationForm" class="panel form-panel evaluation-form">
+            <div class="form-step-heading">
+              <span class="step-number">01</span>
+              <div><b>Identifica al estudiante</b><small>Selecciona a quién corresponde esta observación.</small></div>
             </div>
-            <div class="form-divider red-divider"><div><b><span class="signal-dot red-signal"></span> Señales de derivación prioritaria</b><small>Si se observan, priorizar la atención de salud.</small></div><span class="signal-count" id="redSignalCount">0 marcadas</span></div>
-            <div class="checks-grid">
-              <label class="check-card alert-check"><input type="checkbox" name="marked_pallor"><span class="check-symbol">◉</span><span class="check-copy"><b>Palidez marcada</b><small>En rostro, palmas o párpados inferiores.</small></span></label>
-              <label class="check-card alert-check"><input type="checkbox" name="dizziness"><span class="check-symbol">〰</span><span class="check-copy"><b>Mareos</b><small>Referidos u observados.</small></span></label>
-              <label class="check-card alert-check"><input type="checkbox" name="frequent_headache"><span class="check-symbol">✳</span><span class="check-copy"><b>Dolor de cabeza frecuente</b><small>Reportado por el estudiante.</small></span></label>
-              <label class="check-card alert-check"><input type="checkbox" name="persistent_low_energy"><span class="check-symbol">◌</span><span class="check-copy"><b>Desgano persistente</b><small>No mejora con el descanso.</small></span></label>
+            <label class="field-wide" for="studentSelect">Estudiante
+              <select id="studentSelect" required><option value="">Selecciona un estudiante</option></select>
+              <small id="selectedStudentInfo" class="field-hint">Selecciona un estudiante para comenzar.</small>
+            </label>
+
+            <div class="signal-section">
+              <div class="form-divider">
+                <div><b><span class="signal-dot yellow-signal"></span> Señales de alerta temprana</b><small>Observaciones asociadas al nivel amarillo.</small></div>
+                <span class="signal-count" id="yellowSignalCount">0 marcadas</span>
+              </div>
+              <div class="checks-grid">
+                <label class="check-card"><input type="checkbox" name="tired_quickly"><span class="check-symbol">↗</span><span class="check-copy"><b>Se cansa rápidamente</b><small>Durante educación física o el juego.</small></span></label>
+                <label class="check-card"><input type="checkbox" name="sleepy"><span class="check-symbol">☾</span><span class="check-copy"><b>Sueño o bostezos frecuentes</b><small>Especialmente durante la tarde.</small></span></label>
+                <label class="check-card"><input type="checkbox" name="concentration"><span class="check-symbol">◎</span><span class="check-copy"><b>Dificultad para concentrarse</b><small>Durante las actividades escolares.</small></span></label>
+                <label class="check-card"><input type="checkbox" name="rejects_iron_food"><span class="check-symbol">♧</span><span class="check-copy"><b>Rechaza alimentos con hierro</b><small>Por ejemplo, los de su lonchera.</small></span></label>
+              </div>
             </div>
-            <label class="field-wide">Comentario adicional <span class="optional-label">Opcional</span><textarea id="notes" rows="3" placeholder="Describe brevemente el contexto de la observación..."></textarea></label>
-            <div class="form-actions"><button type="reset" class="btn secondary">Limpiar formulario</button><button type="submit" class="btn primary">Evaluar y guardar <span>→</span></button></div>
+
+            <div class="signal-section">
+              <div class="form-divider red-divider">
+                <div><b><span class="signal-dot red-signal"></span> Señales de derivación prioritaria</b><small>Si se observan, prioriza la atención en salud.</small></div>
+                <span class="signal-count" id="redSignalCount">0 marcadas</span>
+              </div>
+              <div class="checks-grid">
+                <label class="check-card alert-check"><input type="checkbox" name="marked_pallor"><span class="check-symbol">◉</span><span class="check-copy"><b>Palidez marcada</b><small>En rostro, palmas o párpados inferiores.</small></span></label>
+                <label class="check-card alert-check"><input type="checkbox" name="dizziness"><span class="check-symbol">〰</span><span class="check-copy"><b>Mareos</b><small>Referidos u observados.</small></span></label>
+                <label class="check-card alert-check"><input type="checkbox" name="frequent_headache"><span class="check-symbol">✳</span><span class="check-copy"><b>Dolor de cabeza frecuente</b><small>Reportado por el estudiante.</small></span></label>
+                <label class="check-card alert-check"><input type="checkbox" name="persistent_low_energy"><span class="check-symbol">◌</span><span class="check-copy"><b>Desgano persistente</b><small>No mejora con el descanso.</small></span></label>
+              </div>
+            </div>
+
+            <div class="comment-section">
+              <div class="comment-heading"><div><b>Comentario adicional</b><small>Describe brevemente el contexto de la observación.</small></div><span class="optional-chip">Opcional</span></div>
+              <label class="field-wide" for="notes"><span class="sr-only">Comentario adicional</span><textarea id="notes" rows="4" maxlength="1000" placeholder="Ejemplo: se observó durante educación física... "></textarea><small class="field-hint">Evita incluir información que no sea necesaria para el seguimiento escolar.</small></label>
+            </div>
+
+            <div class="evaluation-reminder"><span>ⓘ</span><p>Marca solo lo que hayas observado o lo que el estudiante haya referido. Esta ficha orienta el seguimiento escolar y no establece un diagnóstico.</p></div>
+            <div class="form-actions evaluation-actions"><button type="reset" class="btn secondary">Limpiar formulario</button><button type="submit" class="btn primary">Guardar evaluación <span>→</span></button></div>
             <div id="evaluationResult" class="result-box hidden" aria-live="polite"></div>
           </form>
-          <aside class="panel live-preview"><div class="preview-top"><span class="preview-icon">◉</span><div><p class="eyebrow">RESULTADO EN VIVO</p><h3>Vista previa</h3></div></div><p class="preview-help">A medida que marques las señales, aquí verás cómo se determina el nivel de observación.</p><div id="liveAssessment" class="live-assessment green"><span class="assessment-light">🟢</span><div><b id="liveLevelTitle">Verde · Energía óptima</b><small id="liveLevelText">No hay señales marcadas.</small></div></div><div class="preview-rule"><b>Regla de prioridad</b><p>Si se marca una señal roja, prevalece el nivel rojo aunque también existan señales amarillas.</p></div><div class="preview-note">Esta vista previa orienta el registro escolar; no es un diagnóstico médico.</div></aside>
+
+          <aside class="panel live-preview evaluation-preview" aria-label="Vista previa del resultado">
+            <div class="preview-top"><span class="preview-icon">◉</span><div><p class="eyebrow">RESULTADO EN VIVO</p><h3>Vista previa</h3></div><span class="preview-live-tag"><i></i> En actualización</span></div>
+            <p class="preview-help">El resultado cambia automáticamente al marcar o quitar una señal.</p>
+            <div class="preview-student" id="previewStudentCard">
+              <span class="preview-student-icon">♙</span>
+              <div><small>ESTUDIANTE EVALUADO</small><b id="previewStudentName">Aún no seleccionado</b><span id="previewStudentMeta">Selecciona un estudiante en el formulario.</span></div>
+            </div>
+            <div id="liveAssessment" class="live-assessment green" data-level="green" aria-live="polite">
+              <div class="traffic-light" id="trafficLight" data-level="green" role="img" aria-label="Semáforo en verde">
+                <span class="traffic-bulb bulb-green" data-bulb="green"></span>
+                <span class="traffic-bulb bulb-yellow" data-bulb="yellow"></span>
+                <span class="traffic-bulb bulb-red" data-bulb="red"></span>
+              </div>
+              <div class="live-assessment-copy"><b id="liveLevelTitle">Verde · Energía óptima</b><small id="liveLevelText">No hay señales marcadas.</small></div>
+              <span class="level-change-label" id="levelChangeLabel">Nivel actual</span>
+            </div>
+            <div class="preview-progress" aria-live="polite">
+              <div class="preview-progress-heading"><b>Señales registradas</b><span id="previewProgressText">0 de 8</span></div>
+              <div class="preview-progress-track"><span id="previewProgressBar"></span></div>
+            </div>
+            <div class="preview-counts"><div><span class="count-dot yellow-signal"></span><span>Alertas tempranas</span><b id="previewYellowCount">0</b></div><div><span class="count-dot red-signal"></span><span>Señales prioritarias</span><b id="previewRedCount">0</b></div></div>
+            <div class="selected-signal-panel"><b>Señales seleccionadas</b><ul id="selectedSignalList" aria-live="polite"><li class="no-signals">Aún no has marcado señales.</li></ul></div>
+            <div id="liveNextStep" class="preview-next-step green"><b id="liveNextStepTitle">Seguimiento habitual</b><p id="liveNextStepText">Mantén el refuerzo positivo y los hábitos saludables.</p></div>
+            <div class="preview-rule"><b>Regla de prioridad</b><p>Si marcas una señal roja, prevalece el nivel rojo aunque también existan señales amarillas.</p></div>
+            <div class="preview-note">El semáforo es una guía de observación escolar. La evaluación clínica corresponde al personal de salud.</div>
+          </aside>
         </div>
       </section>
 

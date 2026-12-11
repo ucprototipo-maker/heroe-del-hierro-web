@@ -326,3 +326,162 @@ td b{font-size:14px}
   .section-toolbar .btn{max-width:132px;white-space:normal}
   .nav-link span:last-child{font-size:9px}
 }
+
+/* V5 · Evaluación más clara, legible y sin desbordamiento horizontal */
+.app-shell,.main-content,.page{min-width:0}
+#evaluationPage{width:100%;max-width:100%;min-width:0}
+#evaluationPage .evaluation-toolbar{align-items:center;gap:16px}
+#evaluationPage .evaluation-toolbar h3{font-size:clamp(24px,2.1vw,30px);line-height:1.2}
+#evaluationPage .evaluation-toolbar p:not(.eyebrow){font-size:14px;line-height:1.55;max-width:720px}
+#evaluationPage .evaluation-layout{width:100%;max-width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,310px);gap:20px;align-items:start}
+#evaluationPage .evaluation-layout>*{min-width:0;max-width:100%}
+#evaluationPage .evaluation-form{padding:clamp(20px,2vw,29px);gap:23px;overflow:hidden}
+#evaluationPage .form-step-heading{gap:13px}
+#evaluationPage .step-number{height:38px;width:38px;border-radius:12px;font-size:13px;flex:0 0 auto}
+#evaluationPage .form-step-heading b{font-size:16px;line-height:1.35}
+#evaluationPage .form-step-heading small{font-size:13px;line-height:1.5}
+#evaluationPage .field-wide{font-size:14px;gap:9px;line-height:1.4}
+#evaluationPage .field-wide select{min-height:54px;font-size:15px;padding:13px 15px}
+#evaluationPage .field-wide textarea{min-height:112px;font-size:14px;padding:14px 15px;line-height:1.55}
+#evaluationPage .field-hint{display:block;color:#7d8998;font-size:12px;font-weight:500;line-height:1.5}
+#evaluationPage .signal-section{display:grid;gap:13px;min-width:0}
+#evaluationPage .form-divider{padding-bottom:13px;gap:12px;align-items:center}
+#evaluationPage .form-divider b{font-size:15px;line-height:1.4}
+#evaluationPage .form-divider small{font-size:12px;line-height:1.5}
+#evaluationPage .signal-count{font-size:12px;padding:7px 10px}
+#evaluationPage .checks-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#evaluationPage .check-card{min-width:0;min-height:86px;padding:15px;gap:11px;align-items:center;border-radius:14px}
+#evaluationPage .check-card input{width:20px;height:20px;margin:0 2px 0 0;flex:0 0 20px;accent-color:var(--navy)}
+#evaluationPage .check-symbol{width:34px;height:34px;border-radius:10px;font-size:15px;flex:0 0 34px}
+#evaluationPage .check-copy{min-width:0}
+#evaluationPage .check-copy b,#evaluationPage .check-card b{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#evaluationPage .check-copy small,#evaluationPage .check-card small{font-size:12px;line-height:1.5;margin-top:5px}
+#evaluationPage .check-card:focus-within{outline:3px solid #8aa8c9;outline-offset:2px}
+#evaluationPage .comment-section{display:grid;gap:12px}
+#evaluationPage .comment-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#evaluationPage .comment-heading b{display:block;font-size:14px;color:#35475d}
+#evaluationPage .comment-heading small{display:block;margin-top:4px;color:#7d8998;font-size:12px;line-height:1.45}
+#evaluationPage .optional-chip{border-radius:30px;padding:6px 10px;background:#f2f5f8;color:#728095;font-size:11px;white-space:nowrap}
+#evaluationPage .evaluation-reminder{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;border:1px solid #e8dfc8;border-radius:12px;background:#fffaf0;color:#6e5b32}
+#evaluationPage .evaluation-reminder>span{font-size:17px;line-height:1.2;flex:0 0 auto}
+#evaluationPage .evaluation-reminder p{margin:0;font-size:12px;line-height:1.55}
+#evaluationPage .evaluation-actions{display:flex;gap:10px;padding-top:3px}
+#evaluationPage .evaluation-actions .btn{min-height:48px;padding:12px 17px;font-size:13px}
+#evaluationPage .evaluation-preview{position:sticky;top:22px;display:grid;gap:16px;padding:22px;min-width:0;overflow:hidden}
+#evaluationPage .preview-top{gap:12px}
+#evaluationPage .preview-icon{width:40px;height:40px;border-radius:12px;flex:0 0 40px}
+#evaluationPage .preview-top h3{font-size:19px}
+#evaluationPage .preview-top .eyebrow{font-size:10px}
+#evaluationPage .preview-help{font-size:13px;line-height:1.6;margin:0}
+#evaluationPage .live-assessment{min-width:0;padding:15px;gap:12px}
+#evaluationPage .assessment-light{font-size:26px;flex:0 0 auto}
+#evaluationPage .live-assessment b{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#evaluationPage .live-assessment small{font-size:12px;line-height:1.5}
+#evaluationPage .preview-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#evaluationPage .preview-counts>div{display:grid;grid-template-columns:10px minmax(0,1fr);align-items:center;gap:5px 7px;padding:11px;border:1px solid #e8edf2;border-radius:11px;background:#fff}
+#evaluationPage .preview-counts span:not(.count-dot){font-size:11px;line-height:1.35;color:#69778a}
+#evaluationPage .preview-counts b{grid-column:2;font-size:19px;line-height:1;color:var(--navy)}
+#evaluationPage .count-dot{width:8px;height:8px;border-radius:50%;grid-row:1 / span 2}
+#evaluationPage .selected-signal-panel{padding:14px;border:1px solid #e8edf2;border-radius:12px;background:#fff;min-width:0}
+#evaluationPage .selected-signal-panel> b{display:block;margin-bottom:10px;font-size:13px;color:#34465b}
+#evaluationPage .selected-signal-panel ul{display:grid;gap:8px;list-style:none;margin:0;padding:0;min-width:0}
+#evaluationPage .selected-signal{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;color:#536176;overflow-wrap:anywhere}
+#evaluationPage .selected-signal span{font-size:10px;line-height:1.6;color:#c58a19;flex:0 0 auto}
+#evaluationPage .selected-signal.priority span{color:#bd3d49}
+#evaluationPage .no-signals{font-size:12px;color:#8b96a5;line-height:1.5}
+#evaluationPage .preview-next-step{padding:14px;border-radius:12px;border:1px solid #dcefe2;background:#eff9f2}
+#evaluationPage .preview-next-step.yellow{background:#fff8e9;border-color:#f2e0b7}
+#evaluationPage .preview-next-step.red{background:#fff1f2;border-color:#f0cbd0}
+#evaluationPage .preview-next-step b{display:block;font-size:13px;line-height:1.4;color:#31513c}
+#evaluationPage .preview-next-step.yellow b{color:#88600e}
+#evaluationPage .preview-next-step.red b{color:#a52b36}
+#evaluationPage .preview-next-step p{margin:6px 0 0;font-size:12px;line-height:1.55;color:#647286}
+#evaluationPage .preview-rule{margin:0;padding:13px;border-radius:11px;background:#f4f6f9}
+#evaluationPage .preview-rule b{font-size:12px}
+#evaluationPage .preview-rule p,#evaluationPage .preview-note{font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+#evaluationPage .preview-note{margin:0;color:#7e8998}
+#evaluationPage .result-box{font-size:14px;line-height:1.65}
+#evaluationPage .result-box .tiny{font-size:12px}
+#evaluationPage .recommendation-item b{font-size:14px}
+#evaluationPage .recommendation-item small{font-size:12px;line-height:1.5}
+#evaluationPage .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@media(max-width:1100px){
+  #evaluationPage .evaluation-layout{grid-template-columns:minmax(0,1fr)}
+  #evaluationPage .evaluation-preview{position:static;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #evaluationPage .preview-top{grid-column:1/-1}
+  #evaluationPage .preview-help{grid-column:1/-1}
+  #evaluationPage .live-assessment,#evaluationPage .preview-counts,#evaluationPage .selected-signal-panel,#evaluationPage .preview-next-step,#evaluationPage .preview-rule,#evaluationPage .preview-note{min-width:0}
+  #evaluationPage .selected-signal-panel{grid-row:span 2}
+}
+@media(max-width:760px){
+  #evaluationPage .evaluation-toolbar{align-items:flex-start;flex-direction:column}
+  #evaluationPage .evaluation-toolbar h3{font-size:24px}
+  #evaluationPage .evaluation-toolbar p:not(.eyebrow){font-size:13px}
+  #evaluationPage .evaluation-form{padding:18px;gap:20px}
+  #evaluationPage .form-step-heading b{font-size:15px}
+  #evaluationPage .form-step-heading small{font-size:12px}
+  #evaluationPage .checks-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  #evaluationPage .check-card{min-height:78px;padding:13px}
+  #evaluationPage .check-copy b,#evaluationPage .check-card b{font-size:14px}
+  #evaluationPage .check-copy small,#evaluationPage .check-card small{font-size:12px}
+  #evaluationPage .evaluation-preview{display:grid;grid-template-columns:minmax(0,1fr);padding:18px}
+  #evaluationPage .preview-top,#evaluationPage .preview-help{grid-column:auto}
+  #evaluationPage .selected-signal-panel{grid-row:auto}
+  #evaluationPage .evaluation-actions{display:grid;grid-template-columns:1fr}
+  #evaluationPage .evaluation-actions .btn{width:100%;min-height:50px;font-size:14px}
+}
+@media(max-width:380px){
+  #evaluationPage .evaluation-form{padding:14px}
+  #evaluationPage .form-divider{align-items:flex-start;flex-direction:column}
+  #evaluationPage .signal-count{align-self:flex-start}
+  #evaluationPage .preview-counts{grid-template-columns:1fr 1fr}
+}
+
+
+/* V6 · Evaluación funcional y vista previa animada */
+#evaluationPage .evaluation-layout{grid-template-columns:minmax(0,1fr) minmax(285px,320px);gap:18px}
+#evaluationPage .evaluation-preview{min-width:0;max-width:100%;align-self:start}
+#evaluationPage .preview-top{display:flex;flex-wrap:wrap;align-items:center}
+#evaluationPage .preview-live-tag{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:20px;background:#edf8f1;color:#26764a;font-size:10px;font-weight:800;white-space:nowrap}
+#evaluationPage .preview-live-tag i{width:7px;height:7px;border-radius:50%;background:#35a66b;box-shadow:0 0 0 4px #35a61b18;animation:liveDot 1.8s ease-in-out infinite}
+#evaluationPage .preview-student{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid #e6ebf1;border-radius:13px;background:#fbfcfe}
+#evaluationPage .preview-student-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:#edf3f9;color:#244568;font-size:17px}
+#evaluationPage .preview-student>div{display:grid;gap:3px;min-width:0}
+#evaluationPage .preview-student small{font-size:9px;font-weight:800;letter-spacing:.9px;color:#8793a3}
+#evaluationPage .preview-student b{font-size:13px;color:#243b57;overflow-wrap:anywhere}
+#evaluationPage .preview-student span:last-child{font-size:11px;color:#778599;overflow-wrap:anywhere}
+#evaluationPage .live-assessment{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:12px;position:relative;overflow:hidden;transition:background .28s ease,border-color .28s ease,transform .28s ease;}
+#evaluationPage .live-assessment.level-change{animation:levelPop .42s cubic-bezier(.2,.8,.2,1)}
+#evaluationPage .traffic-light{width:48px;min-height:86px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;border-radius:18px;background:#203044;box-shadow:inset 0 2px 5px #07162666,0 3px 8px #10243b20}
+#evaluationPage .traffic-bulb{width:18px;height:18px;border-radius:50%;opacity:.27;filter:saturate(.55);transform:scale(.88);transition:opacity .25s ease,transform .25s ease,box-shadow .25s ease,filter .25s ease}
+#evaluationPage .bulb-green{background:#45d487;box-shadow:inset 0 2px 4px #ffffff65}
+#evaluationPage .bulb-yellow{background:#ffd15b;box-shadow:inset 0 2px 4px #ffffff65}
+#evaluationPage .bulb-red{background:#ff6470;box-shadow:inset 0 2px 4px #ffffff65}
+#evaluationPage .traffic-bulb.active{opacity:1;filter:saturate(1);transform:scale(1.12);animation:bulbPulse 1.7s ease-in-out infinite}
+#evaluationPage .live-assessment.green .traffic-bulb.active{box-shadow:0 0 0 4px #45d48720,0 0 16px #45d487b8,inset 0 2px 4px #ffffff80}
+#evaluationPage .live-assessment.yellow .traffic-bulb.active{box-shadow:0 0 0 4px #ffd15b28,0 0 16px #ffd15bc9,inset 0 2px 4px #ffffff80}
+#evaluationPage .live-assessment.red .traffic-bulb.active{box-shadow:0 0 0 4px #ff647028,0 0 16px #ff6470c9,inset 0 2px 4px #ffffff80}
+#evaluationPage .live-assessment-copy{min-width:0}
+#evaluationPage .live-assessment b{font-size:14px;line-height:1.4}
+#evaluationPage .live-assessment small{font-size:12px;line-height:1.5}
+#evaluationPage .level-change-label{grid-column:2;font-size:9px;color:#7b8797;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-top:-8px}
+#evaluationPage .preview-progress{display:grid;gap:8px;padding:12px;border:1px solid #e7edf3;border-radius:12px;background:#fff}
+#evaluationPage .preview-progress-heading{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#evaluationPage .preview-progress-heading b{font-size:12px;color:#34475e}
+#evaluationPage .preview-progress-heading span{font-size:11px;font-weight:800;color:#64748b}
+#evaluationPage .preview-progress-track{height:8px;overflow:hidden;border-radius:20px;background:#edf1f5}
+#evaluationPage .preview-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e5b44e,#bf3947);transition:width .35s ease}
+#evaluationPage .selected-signal-panel{max-height:250px;overflow:auto}
+#evaluationPage .selected-signal{animation:signalIn .22s ease both}
+#evaluationPage .preview-next-step{transition:background .25s ease,border-color .25s ease}
+#evaluationPage .preview-next-step p{font-size:12px;line-height:1.6}
+#evaluationPage .preview-rule{margin-top:0}
+@keyframes bulbPulse{0%,100%{transform:scale(1.08);opacity:.88}50%{transform:scale(1.2);opacity:1}}
+@keyframes levelPop{0%{transform:scale(.985)}55%{transform:scale(1.012)}100%{transform:scale(1)}}
+@keyframes signalIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes liveDot{0%,100%{opacity:1}50%{opacity:.45}}
+@media(max-width:1320px){#evaluationPage .evaluation-layout{grid-template-columns:minmax(0,1fr) minmax(270px,300px);gap:14px}}
+@media(max-width:1120px){#evaluationPage .evaluation-layout{grid-template-columns:minmax(0,1fr)}#evaluationPage .evaluation-preview{position:static;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#evaluationPage .preview-top,#evaluationPage .preview-help{grid-column:1/-1}#evaluationPage .preview-student,#evaluationPage .live-assessment,#evaluationPage .preview-progress,#evaluationPage .preview-counts,#evaluationPage .selected-signal-panel,#evaluationPage .preview-next-step,#evaluationPage .preview-rule,#evaluationPage .preview-note{min-width:0}}
+@media(max-width:760px){#evaluationPage .evaluation-preview{grid-template-columns:minmax(0,1fr)}#evaluationPage .preview-top,#evaluationPage .preview-help{grid-column:auto}#evaluationPage .preview-live-tag{font-size:9px}#evaluationPage .live-assessment{grid-template-columns:54px minmax(0,1fr)}#evaluationPage .preview-student b{font-size:14px}#evaluationPage .preview-progress-heading b{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#evaluationPage .traffic-bulb.active,#evaluationPage .live-assessment.level-change,#evaluationPage .selected-signal,#evaluationPage .preview-live-tag i{animation:none!important}#evaluationPage .traffic-bulb,#evaluationPage .live-assessment,#evaluationPage .preview-progress-track span{transition:none!important}}

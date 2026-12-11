@@ -105,6 +105,23 @@ function fillStudentSelect() {
   const selected=$('studentSelect').value;
   $('studentSelect').innerHTML='<option value="">Selecciona un estudiante</option>'+students.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} · ${escapeHtml(s.grade)}</option>`).join('');
   if(students.some(s=>s.id===selected)) $('studentSelect').value=selected;
+  updateSelectedStudentInfo();
+}
+function updateSelectedStudentInfo() {
+  const info=$('selectedStudentInfo');
+  if(!info) return;
+  const student=students.find(s=>s.id===$('studentSelect').value);
+  if(!student) {
+    info.textContent=students.length?'Selecciona un estudiante para comenzar.':'Aún no hay estudiantes registrados. Registra primero al estudiante en el módulo Estudiantes.';
+    if($('previewStudentName')) $('previewStudentName').textContent='Aún no seleccionado';
+    if($('previewStudentMeta')) $('previewStudentMeta').textContent=students.length?'Selecciona un estudiante en el formulario.':'Registra primero a un estudiante.';
+    return;
+  }
+  info.textContent=[student.age?`${student.age} años`:null,student.grade||null].filter(Boolean).join(' · ') || 'Estudiante seleccionado';
+  const previewName=$('previewStudentName');
+  const previewMeta=$('previewStudentMeta');
+  if(previewName) previewName.textContent=student.name;
+  if(previewMeta) previewMeta.textContent=[student.age?`${student.age} años`:null,student.grade||null].filter(Boolean).join(' · ') || 'Datos del estudiante';
 }
 function renderRecipes() {
   const query=($('recipeSearch')?.value||'').trim().toLocaleLowerCase('es');
@@ -137,13 +154,56 @@ function showEvaluationResult(e,s) {
 function updateLivePreview() {
   if(!$('evaluationForm')) return;
   const data={}; allSignals.forEach(n=>data[n]=$('evaluationForm').elements[n].checked);
-  const level=levelFor(data); const y=yellowSignals.filter(n=>data[n]).length; const r=redSignals.filter(n=>data[n]).length;
+  const level=levelFor(data);
+  const y=yellowSignals.filter(n=>data[n]).length;
+  const r=redSignals.filter(n=>data[n]).length;
+  const total=y+r;
+  const box=$('liveAssessment');
+  const previousLevel=box.dataset.level || 'green';
+  const levelChanged=previousLevel!==level;
+
   $('yellowSignalCount').textContent=`${y} marcada${y===1?'':'s'}`;
   $('redSignalCount').textContent=`${r} marcada${r===1?'':'s'}`;
-  const box=$('liveAssessment'); box.className=`live-assessment ${level}`;
-  $('liveAssessment').querySelector('.assessment-light').textContent=level==='green'?'🟢':level==='yellow'?'🟡':'🔴';
+  if($('previewYellowCount')) $('previewYellowCount').textContent=y;
+  if($('previewRedCount')) $('previewRedCount').textContent=r;
+
+  box.className=`live-assessment ${level}`;
+  box.dataset.level=level;
+  const traffic=$('trafficLight');
+  if(traffic){
+    traffic.dataset.level=level;
+    traffic.setAttribute('aria-label',`Semáforo en ${level==='green'?'verde':level==='yellow'?'amarillo':'rojo'}`);
+    traffic.querySelectorAll('[data-bulb]').forEach(bulb=>bulb.classList.toggle('active',bulb.dataset.bulb===level));
+  }
+  const changeLabel=$('levelChangeLabel');
+  if(changeLabel) changeLabel.textContent=levelChanged?'Nivel actualizado':'Nivel actual';
+  if(levelChanged){
+    box.classList.remove('level-change');
+    void box.offsetWidth;
+    box.classList.add('level-change');
+  }
   $('liveLevelTitle').textContent=labelFor(level);
   $('liveLevelText').textContent=level==='green'?'No hay señales marcadas.':level==='yellow'?`${y} señal${y===1?'':'es'} de alerta temprana marcada${y===1?'':'s'}.`:`${r} señal${r===1?'':'es'} de derivación prioritaria marcada${r===1?'':'s'}.`;
+
+  if($('previewProgressText')) $('previewProgressText').textContent=`${total} de ${allSignals.length}`;
+  if($('previewProgressBar')) $('previewProgressBar').style.width=`${(total/allSignals.length)*100}%`;
+
+  const selected=allSignals.filter(n=>data[n]);
+  const list=$('selectedSignalList');
+  if(list) list.innerHTML=selected.length?selected.map(n=>{
+    const input=$('evaluationForm').elements[n];
+    const title=input.closest('.check-card')?.querySelector('.check-copy b')?.textContent||n;
+    const priority=redSignals.includes(n)?'priority':'early';
+    return `<li class="selected-signal ${priority}"><span aria-hidden="true">●</span>${escapeHtml(title)}</li>`;
+  }).join(''):'<li class="no-signals">Aún no has marcado señales.</li>';
+
+  const next={
+    green:{title:'Seguimiento habitual',text:'Mantén el refuerzo positivo y los hábitos saludables. Continúa con la observación habitual.'},
+    yellow:{title:'Acompañamiento preventivo',text:'Registra las observaciones durante la semana, informa al apoderado y sugiere una evaluación preventiva en el establecimiento de salud.'},
+    red:{title:'Derivación prioritaria',text:'Contacta al apoderado el mismo día y prioriza la evaluación en el establecimiento de salud. No retrases la atención por probar recetas.'}
+  }[level];
+  const nextBox=$('liveNextStep');
+  if(nextBox){nextBox.className=`preview-next-step ${level}`;$('liveNextStepTitle').textContent=next.title;$('liveNextStepText').textContent=next.text;}
 }
 function openRecipe(index) {
   const r=recipes[index]; if(!r) return;
@@ -344,7 +404,8 @@ $('studentForm').addEventListener('submit',async ev=>{
 
 // Evaluation form with instant preview
 allSignals.forEach(n=>$('evaluationForm').elements[n].addEventListener('change',updateLivePreview));
-$('evaluationForm').addEventListener('reset',()=>setTimeout(()=>{$('evaluationResult').classList.add('hidden');updateLivePreview();},0));
+$('studentSelect').addEventListener('change',()=>{updateSelectedStudentInfo();updateLivePreview();});
+$('evaluationForm').addEventListener('reset',()=>setTimeout(()=>{$('evaluationResult').classList.add('hidden');updateSelectedStudentInfo();updateLivePreview();},0));
 $('evaluationForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
   const studentId=$('studentSelect').value;
