@@ -30,3 +30,299 @@
 
 .notice.warning{background:#fff7e8;color:#80520d;border:1px solid #f1dfb8}
 .login-card input:disabled{background:#f3f5f8;color:#8490a0;cursor:not-allowed}.login-card .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ==========================================================
+   V4 · DISTRIBUCIÓN Y LEGIBILIDAD
+   Escala tipográfica ampliada para escritorio, tablet y móvil.
+   Mantiene intactos los componentes y la lógica de la versión V3.
+   ========================================================== */
+body{font-size:15px;line-height:1.55}
+.small{font-size:14px}
+.tiny{font-size:12px;line-height:1.55}
+.eyebrow{font-size:11px;letter-spacing:1.35px}
+.btn{font-size:14px;padding:13px 18px;min-height:44px}
+.notice{font-size:13px;line-height:1.6;padding:14px 16px}
+
+/* Navegación y estructura principal */
+.sidebar{width:270px;padding:28px 18px 20px}
+.side-brand{padding-bottom:34px}
+.side-brand strong{font-size:15px}
+.side-brand small{font-size:12px}
+.side-caption{font-size:10px}
+.nav-link{padding:14px 15px;gap:14px}
+.nav-link span:last-child{font-size:14px}
+.sidebar-tip b{font-size:13px}
+.sidebar-tip p{font-size:12px;line-height:1.6}
+.sidebar-bottom{font-size:12px}
+.main-content{margin-left:270px;width:calc(100% - 270px);padding:34px clamp(26px,3.3vw,58px) 56px}
+.topbar{margin-bottom:28px}
+.topbar h2{font-size:29px}
+.date-chip{font-size:13px}
+.profile-copy b{font-size:13px}
+.profile-copy small{font-size:11px}
+
+/* Encabezado de bienvenida y resumen */
+.welcome-banner{min-height:220px;padding:34px 38px}
+.welcome-kicker{font-size:11px}
+.welcome-banner h3{font-size:clamp(25px,2.2vw,32px);line-height:1.2}
+.welcome-banner p{font-size:15px;line-height:1.65}
+.banner-btn,.banner-link{font-size:13px}
+.banner-btn{padding:12px 16px}
+.section-intro{margin:30px 1px 15px}
+.section-intro h3{font-size:20px}
+.updated-pill{font-size:11px;padding:8px 12px}
+.stats-grid{gap:16px;margin-bottom:20px}
+.stat-card{padding:19px 20px 18px}
+.stat-label{font-size:13px;white-space:normal;line-height:1.4;min-height:36px}
+.stat-trend{font-size:10px}
+.stat-card strong{font-size:34px;margin:6px 0 3px}
+.stat-foot{font-size:12px}
+.panel{padding:23px}
+.panel-heading h3{font-size:19px}
+.panel-heading p:not(.eyebrow){font-size:13px;line-height:1.5}
+.panel-action{font-size:12px;padding:10px 13px;min-height:40px}
+th{font-size:11px;padding:12px 11px}
+td{font-size:13px;padding:15px 11px}
+td b{font-size:14px}
+.badge{font-size:11px;padding:7px 10px}
+.panel-footer{font-size:11px;padding-top:15px}
+.route-item{gap:13px;margin-top:21px}
+.route-item b{font-size:13px}
+.route-item p{font-size:12px;line-height:1.6}
+.disclaimer{font-size:11px;line-height:1.65}
+
+/* Directorios y títulos de módulos */
+.section-toolbar{margin:9px 0 22px;gap:18px}
+.section-toolbar h3{font-size:25px;line-height:1.2}
+.section-toolbar p:not(.eyebrow){font-size:13px;line-height:1.6}
+.directory-panel{padding:21px 22px}
+.search-box{min-height:46px}
+.search-box input{font-size:14px;padding:12px 0}
+.filter-select{font-size:13px;min-height:44px}
+.tag{font-size:11px;padding:9px 13px}
+
+/* Evaluación */
+.form-panel{gap:19px}
+.form-step-heading b{font-size:14px}
+.form-step-heading small{font-size:12px}
+.field-wide{font-size:13px}
+.field-wide select,.field-wide textarea{font-size:14px}
+.form-divider b{font-size:13px}
+.form-divider small{font-size:12px;line-height:1.45}
+.signal-count{font-size:11px}
+.check-card{padding:14px;gap:11px}
+.check-copy b,.check-card b{font-size:13px;line-height:1.4}
+.check-copy small,.check-card small{font-size:12px;line-height:1.5}
+.optional-label{font-size:11px}
+.form-actions .btn{font-size:13px;padding:12px 16px}
+.preview-top h3{font-size:17px}
+.preview-help{font-size:13px;line-height:1.65}
+.live-assessment{padding:15px}
+.live-assessment b{font-size:13px}
+.live-assessment small{font-size:12px;line-height:1.5}
+.preview-rule b{font-size:12px}
+.preview-rule p,.preview-note{font-size:12px;line-height:1.6}
+.result-box{font-size:13px;line-height:1.65}
+.result-box .tiny{font-size:11px}
+.recommendation-item b{font-size:13px}
+.recommendation-item small{font-size:12px;line-height:1.5}
+
+/* Recetario */
+.recipe-intro{padding:17px 20px}
+.recipe-intro b{font-size:14px}
+.recipe-intro p{font-size:12px;line-height:1.55}
+.filter-chip{font-size:11px;padding:9px 13px;min-height:38px}
+.recipe-body{padding:17px}
+.recipe-body h4{font-size:14px}
+.recipe-body p{font-size:12px;line-height:1.6;min-height:58px}
+.recipe-meta span{font-size:10px}
+.recipe-card .recipe-more{font-size:11px;padding:13px 16px}
+.recipe-empty{font-size:13px}
+
+/* Gestión de usuarios */
+.user-summary-card{padding:19px 20px}
+.user-summary-card small{font-size:12px}
+.user-summary-card strong{font-size:27px}
+.users-panel{padding:24px}
+.users-toolbar h3{font-size:19px}
+.users-toolbar p:not(.eyebrow){font-size:12px;line-height:1.55}
+.user-identity b{font-size:13px}
+.user-identity small{font-size:11px}
+.role-select{font-size:12px;min-height:40px}
+.user-status{font-size:11px}
+.user-row-actions .mini-action{font-size:11px;min-height:36px}
+.users-table th{font-size:11px}
+.users-table td{font-size:12px}
+.temp-password-box code{font-size:14px}
+
+/* Ventanas y formularios */
+.login-card label,.modal label{font-size:13px}
+.login-card input,.modal input,.form-panel select,.form-panel textarea{font-size:15px;min-height:46px}
+.login-intro{font-size:14px}
+.login-foot p{font-size:12px}
+.modal-card{gap:16px}
+.modal-heading h3{font-size:22px}
+.modal-heading p:not(.eyebrow){font-size:12px;line-height:1.5}
+.recipe-detail p{font-size:13px;line-height:1.65}
+.recipe-detail h4{font-size:13px}
+.recipe-detail ul,.recipe-detail ol{font-size:12px;line-height:1.8}
+.toast{font-size:13px;padding:14px 18px}
+
+/* Tablet: conserva navegación legible y reorganiza el contenido */
+@media(max-width:1180px){
+  .sidebar{width:238px;padding:23px 14px 17px}
+  .main-content{margin-left:238px;width:calc(100% - 238px);padding:27px 23px 46px}
+  .nav-link span:last-child{font-size:13px}
+  .welcome-banner{padding:29px 28px}
+  .stat-card{padding:16px}
+  .stat-label{font-size:12px}
+  .panel{padding:19px}
+}
+@media(max-width:900px) and (min-width:761px){
+  .sidebar{width:205px;padding:21px 12px 16px}
+  .side-brand{justify-content:flex-start;padding:0 3px 25px}
+  .side-brand>div:last-child{display:block}
+  .side-caption{display:block;padding-left:9px}
+  .nav-link{justify-content:flex-start;padding:12px 9px;gap:9px}
+  .nav-link span:last-child{display:block;font-size:12px}
+  .nav-link.active:before{left:-12px}
+  .sidebar-tip{display:block;padding:12px;margin-bottom:14px}
+  .sidebar-tip b{font-size:12px}
+  .sidebar-tip p{font-size:11px}
+  .sidebar-bottom{justify-content:flex-start;padding:13px 3px 0}
+  .sidebar-bottom>span:not(.live-dot){display:block;font-size:10px}
+  .main-content{margin-left:205px;width:calc(100% - 205px);padding:23px 18px 42px}
+  .topbar h2{font-size:25px}
+  .welcome-banner{min-height:205px;padding:25px 23px}
+  .welcome-banner h3{font-size:25px;max-width:420px}
+  .welcome-banner p{font-size:13px;max-width:390px}
+  .banner-art{right:-18px;opacity:.65}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .content-grid,.evaluation-layout{grid-template-columns:1fr}
+  .route-panel{display:block}
+  .route-item{margin-top:14px}
+  .recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Móvil y tablet pequeña: navegación inferior y tipografía cómoda */
+@media(max-width:760px){
+  .sidebar{width:100%;height:76px;inset:auto 0 0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));z-index:50;flex-direction:row;align-items:center;border-radius:17px 17px 0 0;box-shadow:0 -8px 28px #0d22331a}
+  .side-brand,.sidebar-bottom{display:none}
+  .sidebar nav{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .nav-link{padding:8px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:10px}
+  .nav-link.active:before{left:50%;top:-7px;bottom:auto;transform:translateX(-50%);width:24px;height:3px;border-radius:0 0 4px 4px}
+  .nav-icon{height:23px;width:26px;font-size:19px}
+  .nav-link span:last-child{display:block;font-size:10px;line-height:1.15;white-space:normal;text-align:center}
+  .main-content{margin:0;width:100%;padding:20px 16px calc(104px + env(safe-area-inset-bottom))}
+  .topbar{margin-bottom:19px}
+  .topbar h2{font-size:23px}
+  .topbar .eyebrow{font-size:10px}
+  .date-chip{display:none}
+  .profile-chip{padding-left:10px;border:0}
+  .profile-copy{display:none}
+  .welcome-banner{min-height:205px;padding:23px 20px;border-radius:18px}
+  .welcome-banner h3{font-size:22px;line-height:1.25;max-width:300px}
+  .welcome-banner p{font-size:13px;max-width:290px}
+  .welcome-kicker{font-size:10px}
+  .banner-art{right:-90px;opacity:.35}
+  .banner-actions{gap:9px;margin-top:16px;flex-wrap:wrap}
+  .banner-btn,.banner-link{font-size:12px}
+  .section-intro{margin:23px 1px 12px;align-items:center;gap:10px}
+  .section-intro h3{font-size:18px}
+  .updated-pill{font-size:10px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:15px}
+  .stat-card{padding:14px;border-radius:14px}
+  .stat-top{margin-bottom:9px}
+  .stat-icon{height:30px;width:30px;font-size:15px}
+  .stat-trend{font-size:9px}
+  .stat-label{font-size:12px;min-height:34px;white-space:normal}
+  .stat-card strong{font-size:29px}
+  .stat-foot{font-size:11px}
+  .panel{padding:17px;border-radius:15px}
+  .panel-heading h3{font-size:16px}
+  .panel-heading p:not(.eyebrow){font-size:12px}
+  .panel-action{font-size:11px;padding:9px 10px}
+  .table-wrap{margin-top:12px}
+  th{font-size:10px;padding:10px 9px}
+  td{font-size:12px;padding:12px 9px}
+  td b{font-size:12px}
+  .badge{font-size:10px;padding:6px 8px}
+  .route-panel{display:block}
+  .route-item{margin-top:15px}
+  .route-item b{font-size:12px}
+  .route-item p{font-size:11px}
+  .disclaimer{font-size:10px}
+  .section-toolbar{align-items:flex-start;margin:6px 0 17px;gap:10px}
+  .section-toolbar h3{font-size:21px}
+  .section-toolbar p:not(.eyebrow){font-size:12px;line-height:1.55;max-width:100%}
+  .section-toolbar .btn{font-size:11px;padding:10px 11px;white-space:nowrap}
+  .directory-panel{padding:14px}
+  .directory-tools{align-items:stretch;flex-direction:column}
+  .search-box{max-width:none;width:100%}
+  .search-box input{font-size:14px}
+  .filter-select{width:100%;font-size:13px}
+  .evaluation-layout{gap:13px}
+  .form-panel{gap:16px}
+  .form-step-heading b{font-size:13px}
+  .form-step-heading small{font-size:11px}
+  .form-divider b{font-size:12px}
+  .form-divider small{font-size:11px}
+  .signal-count{font-size:10px}
+  .checks-grid{grid-template-columns:1fr;gap:8px}
+  .check-card{padding:12px}
+  .check-copy b,.check-card b{font-size:12px}
+  .check-copy small,.check-card small{font-size:11px}
+  .form-actions{display:grid;grid-template-columns:1fr 1.3fr}
+  .form-actions .btn{font-size:11px;padding:11px 8px}
+  .live-preview{display:block;padding:16px}
+  .preview-help{margin:12px 0;font-size:12px}
+  .preview-rule{margin-top:12px}
+  .preview-rule p,.preview-note{font-size:11px}
+  .recipe-intro{padding:14px;gap:10px}
+  .recipe-intro b{font-size:13px}
+  .recipe-intro p{font-size:11px}
+  .recipe-toolbar{gap:10px}
+  .recipe-toolbar .search-box{max-width:none}
+  .recipe-filters{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:5px}
+  .filter-chip{white-space:nowrap;font-size:10px;padding:8px 11px}
+  .recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .recipe-visual{height:95px;font-size:39px}
+  .recipe-body{padding:12px}
+  .recipe-body h4{font-size:12px}
+  .recipe-body p{font-size:11px;min-height:62px}
+  .recipe-meta span{font-size:9px}
+  .recipe-card .recipe-more{padding:10px 12px;font-size:10px}
+  .two-cols{grid-template-columns:1fr}
+  .modal-card{padding:21px 18px}
+  .modal-heading h3{font-size:19px}
+  .toast{right:12px;bottom:88px;left:12px;max-width:none;text-align:center}
+  .user-summary-grid{grid-template-columns:1fr 1fr}
+  .user-summary-card:last-child{grid-column:1/-1}
+  .user-summary-card{padding:12px;gap:9px}
+  .user-summary-card small{font-size:10px}
+  .user-summary-card strong{font-size:21px}
+  .users-panel{padding:14px}
+  .users-toolbar{align-items:flex-start}
+  .users-toolbar h3{font-size:15px}
+  .users-toolbar p:not(.eyebrow){font-size:11px;max-width:230px}
+  .users-toolbar .btn{font-size:10px;padding:9px 10px}
+  .users-table{min-width:720px}
+  .users-table th,.users-table td{white-space:nowrap}
+  .users-table td:first-child{white-space:normal}
+  .users-tools{flex-direction:column}
+  .user-row-actions{min-width:165px}
+}
+@media(max-width:390px){
+  .main-content{padding-left:12px;padding-right:12px}
+  .welcome-banner{padding:19px 16px}
+  .welcome-banner h3{font-size:20px;max-width:250px}
+  .welcome-banner p{font-size:12px;max-width:245px}
+  .banner-art{right:-125px}
+  .stat-card{padding:11px}
+  .stat-label{font-size:11px}
+  .recipe-grid{grid-template-columns:1fr}
+  .recipe-visual{height:105px}
+  .recipe-body p{min-height:0}
+  .section-toolbar .btn{max-width:132px;white-space:normal}
+  .nav-link span:last-child{font-size:9px}
+}
