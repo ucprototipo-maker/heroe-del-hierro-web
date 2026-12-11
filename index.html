@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#17365d" />
+  <title>Héroe del Hierro | Panel de seguimiento</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="loginView" class="login-shell">
+    <section class="login-card">
+      <div class="brand-mark">HH</div>
+      <p class="eyebrow">PROYECTO EDUCATIVO · HUANCAYO</p>
+      <h1>Héroe del <span>Hierro</span></h1>
+      <p class="muted">Seguimiento escolar, Semáforo de Energía y recetario nutritivo.</p>
+      <div id="demoNotice" class="notice info hidden">Modo demostración: los datos se guardan en este navegador. Configura Supabase para activar la base de datos y la actualización en tiempo real.</div>
+      <form id="loginForm" class="stack hidden">
+        <label>Correo electrónico<input id="email" type="email" autocomplete="username" required placeholder="docente@colegio.edu.pe"></label>
+        <label>Contraseña<input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••"></label>
+        <div class="row">
+          <button class="btn primary" type="submit">Ingresar</button>
+          <button class="btn secondary" id="signupBtn" type="button">Crear cuenta</button>
+        </div>
+        <p id="authMessage" class="small muted" aria-live="polite"></p>
+      </form>
+      <button id="demoBtn" class="btn primary full hidden">Entrar al modo demostración</button>
+      <p class="tiny muted">Prototipo de orientación. No realiza diagnósticos ni reemplaza la evaluación del personal de salud.</p>
+    </section>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><div class="brand-mark small-mark">HH</div><div><strong>Héroe del Hierro</strong><small>Panel escolar</small></div></div>
+      <nav>
+        <button class="nav-link active" data-page="dashboard">▦ <span>Resumen</span></button>
+        <button class="nav-link" data-page="students">♙ <span>Estudiantes</span></button>
+        <button class="nav-link" data-page="evaluation">＋ <span>Nueva evaluación</span></button>
+        <button class="nav-link" data-page="recipes">♡ <span>Recetario</span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="live-dot"></span><span id="connectionLabel">Modo demostración</span><button id="logoutBtn" class="logout">Salir ↗</button></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><p class="eyebrow">PLATAFORMA DE SEGUIMIENTO</p><h2 id="pageTitle">Resumen general</h2></div><div class="top-actions"><span class="today" id="todayLabel"></span><div class="avatar">D</div></div></header>
+
+      <section id="dashboardPage" class="page">
+        <div class="welcome-banner"><div><p class="eyebrow light">HOLA, DOCENTE</p><h3>Pequeños hábitos, grandes héroes.</h3><p>Monitorea observaciones escolares y acompaña a las familias.</p></div><div class="banner-icon">✦</div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">Estudiantes registrados</span><strong id="totalStudents">0</strong><span class="stat-foot">En tu registro</span></article>
+          <article class="stat-card green-stat"><span class="stat-label">🟢 Nivel verde</span><strong id="greenCount">0</strong><span class="stat-foot">Última evaluación</span></article>
+          <article class="stat-card yellow-stat"><span class="stat-label">🟡 Nivel amarillo</span><strong id="yellowCount">0</strong><span class="stat-foot">Revisar y acompañar</span></article>
+          <article class="stat-card red-stat"><span class="stat-label">🔴 Nivel rojo</span><strong id="redCount">0</strong><span class="stat-foot">Derivación prioritaria</span></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel"><div class="panel-heading"><div><h3>Evaluaciones recientes</h3><p>Actualización automática al registrar una evaluación.</p></div><button class="text-button" data-goto="evaluation">+ Evaluar</button></div><div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Fecha</th><th>Resultado</th></tr></thead><tbody id="recentTable"><tr><td colspan="3" class="empty">Aún no hay evaluaciones.</td></tr></tbody></table></div></section>
+          <section class="panel note-panel"><div class="panel-heading"><div><h3>Ruta de actuación</h3><p>Según el Semáforo de Energía.</p></div></div><div class="route-item"><i class="route-dot green"></i><div><b>Verde</b><p>Refuerzo positivo y hábitos saludables.</p></div></div><div class="route-item"><i class="route-dot yellow"></i><div><b>Amarillo</b><p>Registrar señales, informar a la familia y sugerir evaluación preventiva.</p></div></div><div class="route-item"><i class="route-dot red"></i><div><b>Rojo</b><p>Contactar al apoderado el mismo día y priorizar la derivación a salud.</p></div></div></section>
+        </div>
+        <p class="disclaimer">El semáforo es una guía de observación escolar, no un diagnóstico. El personal de salud realiza la evaluación clínica y determina el tratamiento.</p>
+      </section>
+
+      <section id="studentsPage" class="page hidden">
+        <div class="section-toolbar"><div><h3>Directorio de estudiantes</h3><p>Registra y consulta a los estudiantes de tu aula.</p></div><button class="btn primary" id="addStudentBtn">+ Registrar estudiante</button></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Edad</th><th>Grado</th><th>Apoderado</th><th>Último nivel</th></tr></thead><tbody id="studentsTable"><tr><td colspan="5" class="empty">No hay estudiantes registrados.</td></tr></tbody></table></div></section>
+      </section>
+
+      <section id="evaluationPage" class="page hidden">
+        <div class="section-toolbar"><div><h3>Nueva observación</h3><p>Marca únicamente las señales observadas en el entorno escolar.</p></div></div>
+        <form id="evaluationForm" class="panel form-panel">
+          <label class="field-wide">Seleccionar estudiante<select id="studentSelect" required><option value="">Selecciona un estudiante</option></select></label>
+          <div class="form-divider"><b>Señales de alerta temprana · Amarillo</b><span>Observaciones escolares</span></div>
+          <div class="checks-grid">
+            <label class="check-card"><input type="checkbox" name="tired_quickly"><span><b>Se cansa rápidamente</b><small>Durante educación física o el juego.</small></span></label>
+            <label class="check-card"><input type="checkbox" name="sleepy"><span><b>Sueño o bostezos frecuentes</b><small>Especialmente durante la tarde.</small></span></label>
+            <label class="check-card"><input type="checkbox" name="concentration"><span><b>Dificultad para concentrarse</b><small>Observada durante las actividades.</small></span></label>
+            <label class="check-card"><input type="checkbox" name="rejects_iron_food"><span><b>Rechaza alimentos con hierro</b><small>Por ejemplo, los de su lonchera.</small></span></label>
+          </div>
+          <div class="form-divider red-divider"><b>Señales de derivación prioritaria · Rojo</b><span>Si se observan, priorizar la atención de salud</span></div>
+          <div class="checks-grid">
+            <label class="check-card alert-check"><input type="checkbox" name="marked_pallor"><span><b>Palidez marcada</b><small>En rostro, palmas o párpados inferiores.</small></span></label>
+            <label class="check-card alert-check"><input type="checkbox" name="dizziness"><span><b>Mareos</b><small>Referidos u observados.</small></span></label>
+            <label class="check-card alert-check"><input type="checkbox" name="frequent_headache"><span><b>Dolor de cabeza frecuente</b><small>Reportado por el estudiante.</small></span></label>
+            <label class="check-card alert-check"><input type="checkbox" name="persistent_low_energy"><span><b>Desgano persistente</b><small>No mejora con el descanso.</small></span></label>
+          </div>
+          <label class="field-wide">Comentario adicional (opcional)<textarea id="notes" rows="3" placeholder="Describe brevemente el contexto de la observación..."></textarea></label>
+          <div class="form-actions"><button type="reset" class="btn secondary">Limpiar</button><button type="submit" class="btn primary">Evaluar y guardar</button></div>
+          <div id="evaluationResult" class="result-box hidden" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section id="recipesPage" class="page hidden">
+        <div class="section-toolbar"><div><h3>Recetario del Héroe</h3><p>Ideas de preparaciones con alimentos que aportan hierro.</p></div><span class="tag">Contenido educativo</span></div>
+        <div id="recipeGrid" class="recipe-grid"></div>
+        <p class="disclaimer">Las recetas complementan una alimentación variada. No previenen ni tratan por sí solas la anemia y no reemplazan controles, suplementación o indicaciones del personal de salud.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="studentDialog" class="modal">
+    <form id="studentForm" method="dialog" class="modal-card">
+      <div class="modal-heading"><div><p class="eyebrow">NUEVO REGISTRO</p><h3>Registrar estudiante</h3></div><button type="button" class="close-btn" id="closeStudentDialog">×</button></div>
+      <label>Nombre del estudiante<input id="studentName" required maxlength="100" placeholder="Nombre y apellido"></label>
+      <div class="two-cols"><label>Edad (5 a 10 años)<input id="studentAge" type="number" min="5" max="10" required></label><label>Grado / sección<input id="studentGrade" required placeholder="Ej. 2.º A"></label></div>
+      <label>Institución educativa<input id="schoolName" placeholder="Nombre de la institución"></label>
+      <label>Nombre del apoderado<input id="guardianName" placeholder="Nombre del padre, madre o tutor"></label>
+      <label>Celular del apoderado<input id="guardianPhone" type="tel" placeholder="Solo si existe autorización para contacto"></label>
+      <div class="form-actions"><button type="button" class="btn secondary" id="cancelStudent">Cancelar</button><button type="submit" class="btn primary">Guardar estudiante</button></div>
+      <p class="tiny muted">Para la demostración utiliza datos ficticios. Protege la información personal de los menores.</p>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
