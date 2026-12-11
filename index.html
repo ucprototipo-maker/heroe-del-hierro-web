@@ -32,14 +32,13 @@
         <p class="eyebrow">BIENVENIDO/A</p>
         <h2>Tu aula, más conectada.</h2>
         <p class="muted login-intro">Ingresa para continuar con el seguimiento escolar de tus pequeños héroes.</p>
-        <div id="demoNotice" class="notice info hidden">Estás viendo una versión demostrativa. Los registros de prueba se guardan en este navegador.</div>
-        <form id="loginForm" class="stack hidden">
+        <div id="configNotice" class="notice warning hidden" role="alert">La conexión con Supabase todavía no está configurada. Completa <b>config.js</b> con la URL del proyecto y la clave pública para habilitar el acceso.</div>
+        <form id="loginForm" class="stack">
           <label>Correo electrónico<input id="email" type="email" autocomplete="username" required placeholder="docente@colegio.edu.pe"></label>
-          <label>Contraseña<input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Mínimo 6 caracteres"></label>
-          <div class="login-actions"><button class="btn primary full" type="submit">Ingresar <span>→</span></button><button class="btn text-btn full" id="signupBtn" type="button">Crear una cuenta</button></div>
-          <p id="authMessage" class="small muted" aria-live="polite"></p>
+          <label>Contraseña<input id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Tu contraseña"></label>
+          <div class="login-actions"><button class="btn primary full" id="loginSubmit" type="submit">Ingresar de forma segura <span>→</span></button></div>
+          <p id="authMessage" class="small muted" aria-live="polite">Las cuentas son creadas por el administrador de la plataforma. Si necesitas acceso, solicítalo al responsable.</p>
         </form>
-        <button id="demoBtn" class="btn primary full hidden">Entrar al modo demostración <span>→</span></button>
         <div class="login-foot"><span class="secure-icon">⌑</span><p>Plataforma de orientación escolar. No realiza diagnósticos ni reemplaza la evaluación del personal de salud.</p></div>
       </div>
       <div class="login-copyright">Héroe del Hierro · Grupo 2 “Wankas de Hierro” · 2026</div>
@@ -55,15 +54,16 @@
         <button class="nav-link" data-page="students"><span class="nav-icon">♙</span><span>Estudiantes</span></button>
         <button class="nav-link" data-page="evaluation"><span class="nav-icon">＋</span><span>Nueva evaluación</span></button>
         <button class="nav-link" data-page="recipes"><span class="nav-icon">♡</span><span>Recetario</span></button>
+        <button class="nav-link hidden" id="adminNavLink" data-page="users"><span class="nav-icon">♧</span><span>Usuarios</span></button>
       </nav>
       <div class="sidebar-tip"><span class="tip-spark">✦</span><b>Una misión cada día</b><p>Pequeñas acciones ayudan a construir hábitos saludables.</p></div>
-      <div class="sidebar-bottom"><span class="live-dot"></span><span id="connectionLabel">Modo demostración</span><button id="logoutBtn" class="logout" aria-label="Salir de la aplicación" title="Salir">↗</button></div>
+      <div class="sidebar-bottom"><span class="live-dot"></span><span id="connectionLabel">Conexión segura</span><button id="logoutBtn" class="logout" aria-label="Salir de la aplicación" title="Salir">↗</button></div>
     </aside>
 
     <main class="main-content">
       <header class="topbar">
         <div class="topbar-title"><p class="eyebrow">PLATAFORMA DE SEGUIMIENTO</p><h2 id="pageTitle">Resumen general</h2></div>
-        <div class="top-actions"><div class="date-chip"><span>◷</span><span id="todayLabel"></span></div><div class="profile-chip"><div class="avatar">D</div><div class="profile-copy"><b>Docente</b><small>Panel escolar</small></div></div></div>
+        <div class="top-actions"><div class="date-chip"><span>◷</span><span id="todayLabel"></span></div><div class="profile-chip"><div class="avatar" id="profileAvatar">U</div><div class="profile-copy"><b id="profileName">Usuario</b><small id="profileRole">Cuenta</small></div></div></div>
       </header>
 
       <section id="dashboardPage" class="page">
@@ -122,6 +122,25 @@
         </div>
       </section>
 
+      <section id="usersPage" class="page hidden">
+        <div class="section-toolbar">
+          <div><p class="eyebrow">ADMINISTRACIÓN SEGURA</p><h3>Gestión de usuarios</h3><p>Crea cuentas, asigna permisos y administra el acceso a la plataforma.</p></div>
+          <button class="btn primary" id="addUserBtn">＋ Crear usuario</button>
+        </div>
+        <div class="user-summary-grid">
+          <article class="user-summary-card"><span class="user-summary-icon">♙</span><div><small>Usuarios registrados</small><strong id="managedUsersCount">0</strong></div></article>
+          <article class="user-summary-card"><span class="user-summary-icon active-icon">●</span><div><small>Cuentas activas</small><strong id="activeUsersCount">0</strong></div></article>
+          <article class="user-summary-card"><span class="user-summary-icon inactive-icon">Ⅱ</span><div><small>Cuentas desactivadas</small><strong id="inactiveUsersCount">0</strong></div></article>
+        </div>
+        <div class="notice info user-security-note"><b>Control de acceso:</b> solo el administrador puede crear cuentas y cambiar roles. Las cuentas desactivadas pierden acceso a los datos protegidos. No compartas contraseñas temporales por canales públicos.</div>
+        <section class="panel users-panel">
+          <div class="users-toolbar"><div><p class="eyebrow">DIRECTORIO DE ACCESOS</p><h3>Personas con acceso</h3><p>Los estudiantes se registran en el módulo Estudiantes; aquí se administran las cuentas de adultos.</p></div><button class="btn secondary" id="refreshUsersBtn">↻ Actualizar</button></div>
+          <div class="directory-tools users-tools"><label class="search-box"><span>⌕</span><input id="userSearch" type="search" placeholder="Buscar por nombre o correo..."></label><select id="userStatusFilter" class="filter-select" aria-label="Filtrar por estado"><option value="all">Todos los estados</option><option value="active">Activos</option><option value="inactive">Desactivados</option></select></div>
+          <div class="table-wrap"><table class="users-table"><thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="usersTable"><tr><td colspan="5" class="empty">Carga el directorio de usuarios.</td></tr></tbody></table></div>
+          <div class="panel-footer" id="usersFootnote">La lista se obtiene de Supabase Auth y los perfiles autorizados.</div>
+        </section>
+      </section>
+
       <section id="recipesPage" class="page hidden">
         <div class="section-toolbar"><div><p class="eyebrow">ALIMENTACIÓN Y APRENDIZAJE</p><h3>Recetario del Héroe</h3><p>Ideas de preparaciones con alimentos que aportan hierro.</p></div><span class="tag">✦ Contenido educativo</span></div>
         <div class="recipe-intro"><div class="recipe-intro-icon">🥕</div><div><b>¡Ideas ricas para pequeños héroes!</b><p>Explora preparaciones sencillas y acompáñalas con alimentos variados.</p></div></div>
@@ -141,7 +160,38 @@
       <label>Nombre del apoderado<input id="guardianName" placeholder="Nombre del padre, madre o tutor"></label>
       <label>Celular del apoderado<input id="guardianPhone" type="tel" placeholder="Solo con autorización para contacto"></label>
       <div class="form-actions"><button type="button" class="btn secondary" id="cancelStudent">Cancelar</button><button type="submit" class="btn primary">Guardar estudiante <span>→</span></button></div>
-      <p class="tiny muted">Para la demostración utiliza datos ficticios. Protege la información personal de los menores.</p>
+      <p class="tiny muted">Registra únicamente información autorizada. Limita el acceso a los datos de menores al personal responsable.</p>
+    </form>
+  </dialog>
+
+  <dialog id="userDialog" class="modal">
+    <form id="userForm" method="dialog" class="modal-card">
+      <div class="modal-heading"><div><p class="eyebrow">NUEVA CUENTA DE ACCESO</p><h3>Crear usuario</h3><p>Registra a un adulto que utilizará la plataforma.</p></div><button type="button" class="close-btn" id="closeUserDialog" aria-label="Cerrar">×</button></div>
+      <label>Nombre completo<input id="newUserName" required maxlength="100" placeholder="Ej. María López"></label>
+      <label>Correo electrónico<input id="newUserEmail" type="email" required autocomplete="off" placeholder="persona@correo.com"></label>
+      <label>Rol de acceso<select id="newUserRole" required><option value="docente">Docente</option><option value="salud">Personal de salud</option><option value="admin">Administrador</option></select></label>
+      <div class="notice info">Se generará una contraseña temporal segura. Debes entregarla directamente al usuario; se le pedirá cambiarla al ingresar por primera vez.</div>
+      <p id="userFormMessage" class="small muted" aria-live="polite"></p>
+      <div class="form-actions"><button type="button" class="btn secondary" id="cancelUser">Cancelar</button><button type="submit" class="btn primary" id="createUserSubmit">Crear cuenta <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="tempPasswordDialog" class="modal">
+    <div class="modal-card">
+      <div class="modal-heading"><div><p class="eyebrow">CUENTA CREADA</p><h3>Contraseña temporal</h3><p>Esta contraseña se muestra una sola vez.</p></div><button type="button" class="close-btn" id="closeTempPassword" aria-label="Cerrar">×</button></div>
+      <div class="temp-password-box"><code id="tempPasswordValue"></code><button type="button" class="btn secondary" id="copyTempPassword">Copiar</button></div>
+      <p class="tiny muted">Entrégala al usuario de forma privada. Al iniciar sesión, deberá crear una contraseña personal nueva. No la guardes en documentos compartidos.</p>
+      <div class="form-actions"><button type="button" class="btn primary" id="doneTempPassword">Entendido</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="changePasswordDialog" class="modal">
+    <form id="changePasswordForm" class="modal-card">
+      <div class="modal-heading"><div><p class="eyebrow">PRIMER INGRESO</p><h3>Crea tu contraseña personal</h3><p>Por seguridad, reemplaza la contraseña temporal antes de continuar.</p></div></div>
+      <label>Nueva contraseña<input id="firstNewPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
+      <label>Repite la nueva contraseña<input id="repeatNewPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Vuelve a escribirla"></label>
+      <p id="changePasswordMessage" class="small muted" aria-live="polite"></p>
+      <div class="form-actions"><button type="submit" class="btn primary">Guardar contraseña</button></div>
     </form>
   </dialog>
 

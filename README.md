@@ -1,73 +1,114 @@
-# HÉROE DEL HIERRO · Web adaptable + Supabase
+# HÉROE DEL HIERRO · Aplicación web conectada a Supabase
 
-Prototipo demostrativo del Semáforo de Energía y el Carné del Héroe, con interfaz responsive para celular, tablet y computadora.
+Esta versión **no incluye modo demostración ni datos ficticios**. El acceso requiere una conexión real con Supabase. Los estudiantes y las evaluaciones se guardan en PostgreSQL y el panel recibe cambios mediante Supabase Realtime.
 
-## Qué incluye
+## Funcionalidades
 
-- Diseño adaptable: menú lateral en escritorio, navegación compacta en tablet y barra inferior en celular.
-- Panel general con indicadores y últimas evaluaciones.
-- Directorio de estudiantes con búsqueda y filtro por nivel.
-- Formulario de evaluación con vista previa instantánea del semáforo.
-- Prioridad automática de señales rojas sobre amarillas.
-- Recetario con búsqueda, filtros por categoría y detalle de ingredientes/preparación.
-- Recomendaciones educativas para verde y amarillo. En rojo se prioriza la derivación sanitaria.
-- Modo demostración local con datos ficticios.
-- Conexión opcional a Supabase Auth, PostgreSQL con RLS y Supabase Realtime.
+- Inicio de sesión real con Supabase Auth.
+- Sin registro público: las cuentas las crea el administrador desde el módulo Usuarios.
+- Gestión administrativa de usuarios: crear cuenta, asignar rol, activar/desactivar y restablecer contraseña.
+- Contraseña temporal generada en el servidor mediante una Supabase Edge Function; el usuario debe cambiarla al primer ingreso.
+- Registro de estudiantes y evaluaciones en Supabase.
+- Semáforo calculado automáticamente; las señales rojas tienen prioridad.
+- Recetario educativo con búsqueda y filtros.
+- Dashboard y actualizaciones en tiempo real.
+- Interfaz responsive para computadora, tablet y celular.
 
-## Probar el modo demostración
+## 1. Configurar la base de datos
 
-1. Abre la carpeta en Visual Studio Code.
-2. Usa Live Server para abrir `index.html` (o ejecuta un servidor estático local).
-3. Si `config.js` todavía contiene los textos `PEGA_AQUI`, aparecerá el botón **Entrar al modo demostración**.
-4. Prueba el directorio, búsqueda, filtros, nueva evaluación, vista previa instantánea y recetario.
+En Supabase → SQL Editor, ejecuta los archivos en este orden:
 
-Los datos de demostración se guardan en `localStorage` del navegador y no se sincronizan entre dispositivos.
+1. `supabase/schema.sql`
+2. `supabase/schema-users.sql`
 
-## Configurar Supabase
+El segundo archivo amplía perfiles y roles, y actualiza las políticas de seguridad. No borres las tablas si ya contienen información.
 
-1. Crea un proyecto en Supabase.
-2. En **SQL Editor → New query**, ejecuta todo el contenido de `supabase/schema.sql`.
-3. Copia el **Project URL** y la **Publishable key** (o la clave `anon` heredada).
-4. Pega los valores en `config.js`:
+## 2. Crear el primer administrador
+
+La primera cuenta administradora debe crearse desde Supabase porque todavía no existe un administrador que pueda usar el módulo de gestión:
+
+1. Supabase → Authentication → Users → Add user → Create new user.
+2. Escribe tu correo y una contraseña inicial segura. Confirma/crea la cuenta desde el panel.
+3. Abre `supabase/setup-first-admin.sql`, reemplaza `TU_CORREO_ADMIN@EJEMPLO.COM` por tu correo exacto y ejecuta el SQL en Supabase → SQL Editor.
+4. Comprueba que la consulta de verificación muestre `role = admin` e `is_active = true`.
+
+Después podrás iniciar sesión en la web y abrir **Usuarios** para crear las demás cuentas. No necesitas usar el botón de registro público ni depender del envío de correos de confirmación para cada usuario.
+
+## 3. Configurar las credenciales públicas de la web
+
+Abre `config.js` y reemplaza los dos valores de ejemplo:
 
 ```js
 window.APP_CONFIG = {
-  SUPABASE_URL: 'https://TU-PROYECTO.supabase.co',
-  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_TU_CLAVE'
+  SUPABASE_URL: 'https://TU-PROJECT-REF.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_TU_CLAVE_PUBLICA'
 };
 ```
 
-5. En Supabase, habilita Email en **Authentication → Sign In / Providers**.
-6. En **Authentication → URL Configuration**, establece la URL publicada en Vercel como Site URL y añádela a Redirect URLs.
-7. Abre la web, crea una cuenta y luego inicia sesión.
+Obtén ambos valores desde Supabase → Project Settings → API Keys (o Connect, según la interfaz del panel).
 
-**Seguridad:** nunca coloques una `service_role` ni una `sb_secret` en el frontend, GitHub o Vercel. La clave publicable puede estar en el navegador; RLS es lo que restringe el acceso a las filas. El esquema de este prototipo permite que cada cuenta vea sus propios registros; no es todavía un sistema institucional multirol compartido.
+- En el navegador solo va la URL del proyecto y la **Publishable key** (o la `anon` heredada).
+- **Nunca** pongas una Secret key ni `service_role` en `config.js`, GitHub, HTML o JavaScript del navegador.
+- Como `config.js` es un archivo estático, no basta con crear variables de entorno en Vercel: debes poner la URL y la clave publicable en este archivo y subirlo al repositorio.
 
-## Publicar con GitHub + Vercel
+## 4. Configurar Supabase Auth
 
-1. Sube el contenido de esta carpeta a la raíz del repositorio GitHub (no subas el ZIP como único archivo).
-2. En Vercel, importa el repositorio `heroe-del-hierro-web`.
-3. Para este proyecto estático, selecciona **Other** como Framework Preset. No se necesita Build Command ni Install Command. Deja la raíz del proyecto como `./` y usa el directorio raíz como salida si Vercel solicita un Output Directory.
-4. Pulsa **Deploy**.
-5. Cada vez que hagas commit/push a la rama conectada, Vercel generará un nuevo deployment.
-6. Copia la URL `https://...vercel.app` y configúrala en Supabase → Authentication → URL Configuration.
+En Supabase → Authentication → URL Configuration:
 
-Si el proyecto ya está importado en Vercel, reemplaza/sube los archivos actualizados a la rama conectada de GitHub. Vercel volverá a desplegar automáticamente.
+- Site URL: la URL final de Vercel, por ejemplo `https://heroe-del-hierro-web.vercel.app`.
+- Redirect URLs: añade también esa URL.
 
-## Reglas del Semáforo de Energía
+La web no ofrece auto-registro público. Si una persona necesita acceso, el administrador la crea desde el módulo **Usuarios**.
+
+## 5. Desplegar la Edge Function de administración
+
+La creación de cuentas, asignación de roles, activación/desactivación y restablecimiento de contraseñas se ejecutan en el servidor, nunca con una clave privilegiada en el navegador.
+
+En Supabase → Edge Functions → Deploy a new function → Via Editor:
+
+1. Crea una función llamada exactamente `admin-users`.
+2. Copia el contenido de `supabase/functions/admin-users/index.ts` en el editor.
+3. Despliega la función.
+4. Mantén la verificación JWT habilitada. El archivo `supabase/config.toml` declara `verify_jwt = true` para esa función.
+
+La función lee los secretos internos estándar del entorno de Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`) y también admite los mapas de claves actuales `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS`. Si el proyecto no expone alguna variable, configúrala en Edge Functions → Secrets. La clave secreta solo debe existir en el servidor.
+
+Documentación oficial: [desplegar desde el Dashboard](https://supabase.com/docs/guides/functions/quickstart-dashboard) y [variables de entorno de Edge Functions](https://supabase.com/docs/guides/functions/secrets).
+
+## 6. Publicar con GitHub + Vercel
+
+1. Sube el contenido de esta carpeta a la raíz del repositorio GitHub; no subas el ZIP como único archivo.
+2. Vercel → proyecto → Deployments. Si ya importaste el repositorio, cada commit en la rama conectada genera un nuevo despliegue.
+3. Verifica que `index.html`, `app.js`, `styles.css` y `config.js` estén en la raíz del repositorio.
+4. Abre la URL de Vercel y prueba el inicio de sesión con la cuenta administradora.
+
+## 7. Crear y administrar usuarios
+
+Después de iniciar sesión como administrador:
+
+1. Abre **Usuarios** en el menú lateral.
+2. Selecciona **Crear usuario**.
+3. Ingresa nombre, correo y rol.
+4. El sistema crea la cuenta en Supabase Auth con correo confirmado y genera una contraseña temporal aleatoria.
+5. Copia la contraseña temporal y entrégala al usuario por un canal privado.
+6. En el primer inicio de sesión, la aplicación obliga a cambiarla.
+
+El administrador también puede cambiar roles, desactivar/activar cuentas y generar una nueva contraseña temporal. La lista y las operaciones se validan en la Edge Function contra el rol `admin`.
+
+## Alcance actual de permisos y datos
+
+- Los roles habilitados son `admin`, `docente` y `salud`.
+- Docentes consultan y gestionan los registros que crean. Administradores y personal de salud pueden consultar los registros del proyecto; las altas y modificaciones quedan asociadas al usuario que las realiza.
+- El acceso de padres/apoderados no se habilita todavía: antes se debe implementar una relación verificada entre cada cuenta familiar y sus hijos, con políticas RLS específicas.
+- Antes de usar con menores reales, completa revisión de privacidad, autorización institucional y consentimiento de los apoderados. La plataforma es una herramienta de observación, no diagnostica anemia.
+
+## Reglas del Semáforo
 
 - **Rojo:** palidez marcada, mareos, dolor de cabeza frecuente o desgano persistente.
 - **Amarillo:** si no hay señal roja y se marca cansancio rápido, sueño frecuente, dificultad de concentración o rechazo de alimentos con hierro.
 - **Verde:** si no se marca ninguna de las señales anteriores.
 
-La regla de prioridad roja prevalece sobre amarilla. Es una reproducción simplificada del prototipo escolar y debe validarse con profesionales de salud antes de cualquier uso real.
-
-## Uso responsable
-
-- Para la exposición utiliza exclusivamente datos ficticios. No ingreses nombres, teléfonos, resultados clínicos ni otra información real de menores.
-- Las recetas son contenido educativo general, no tratamiento ni garantía de prevención de anemia. Revisar alergias, tolerancia, porciones y adecuación por edad con la familia o un profesional de nutrición.
-- Ante señales rojas, contactar al apoderado el mismo día y priorizar evaluación por personal de salud. No retrasar la atención por probar recetas.
-- Antes de un piloto real se requiere validación clínica/nutricional, revisión de privacidad, consentimiento informado y autorización institucional.
+Ante señales rojas se prioriza contactar al apoderado y la evaluación sanitaria; no se debe retrasar la atención por probar recetas. Las recetas son contenido educativo, no tratamiento.
 
 ## Estructura
 
@@ -79,5 +120,11 @@ heroe-del-hierro-web/
 ├── config.js
 ├── README.md
 └── supabase/
-    └── schema.sql
+    ├── schema.sql
+    ├── schema-users.sql
+    ├── setup-first-admin.sql
+    ├── config.toml
+    └── functions/
+        └── admin-users/
+            └── index.ts
 ```

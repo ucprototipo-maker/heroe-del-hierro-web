@@ -4,8 +4,9 @@ const cfg = window.APP_CONFIG || {};
 const publicKey = cfg.SUPABASE_PUBLISHABLE_KEY || cfg.SUPABASE_ANON_KEY;
 const configured = cfg.SUPABASE_URL?.startsWith('https://') && publicKey && !String(publicKey).includes('PEGA_AQUI');
 const supabase = configured ? createClient(cfg.SUPABASE_URL, publicKey) : null;
-let demoMode = !configured;
 let currentUser = null;
+let userProfile = null;
+let managedUsers = [];
 let students = [];
 let evaluations = [];
 let realtimeChannel = null;
@@ -25,27 +26,6 @@ const recipes = [
   {name:'Picante suave de sangrecita',icon:'🍛',desc:'Sangrecita bien cocida con papa y verduras, usando condimentos suaves y adecuados para niños.',time:'30 min',category:'Hierro de origen animal',tags:['Hierro de origen animal','Almuerzo'],ingredients:['Sangrecita de procedencia segura','Papa','Cebolla y verduras','Condimentos suaves'],steps:['Lava y prepara los ingredientes.','Cocina completamente la sangrecita.','Añade papa y verduras en trozos pequeños.','Cocina hasta que todos los ingredientes estén bien hechos y suaves.']}
 ];
 
-function seedDemo() {
-  const saved = localStorage.getItem('hh_demo_data');
-  if (saved) {
-    try { const d = JSON.parse(saved); students = d.students || []; evaluations = d.evaluations || []; return; }
-    catch { localStorage.removeItem('hh_demo_data'); }
-  }
-  students = [
-    {id:'demo-s1',name:'Valeria Quispe',age:8,grade:'3.º A',school:'I.E. Demo Huancayo',guardian_name:'Apoderado de demostración',guardian_phone:'',created_at:new Date().toISOString()},
-    {id:'demo-s2',name:'Mateo Huamán',age:7,grade:'2.º B',school:'I.E. Demo Huancayo',guardian_name:'Apoderado de demostración',guardian_phone:'',created_at:new Date().toISOString()},
-    {id:'demo-s3',name:'Lucía Rojas',age:9,grade:'4.º A',school:'I.E. Demo Huancayo',guardian_name:'Apoderado de demostración',guardian_phone:'',created_at:new Date().toISOString()},
-    {id:'demo-s4',name:'Thiago Poma',age:6,grade:'1.º A',school:'I.E. Demo Huancayo',guardian_name:'Apoderado de demostración',guardian_phone:'',created_at:new Date().toISOString()}
-  ];
-  evaluations = [
-    {id:'demo-e1',student_id:'demo-s1',created_at:new Date(Date.now()-3600000).toISOString(),level:'green',tired_quickly:false,sleepy:false,concentration:false,rejects_iron_food:false,marked_pallor:false,dizziness:false,frequent_headache:false,persistent_low_energy:false,notes:''},
-    {id:'demo-e2',student_id:'demo-s2',created_at:new Date(Date.now()-7200000).toISOString(),level:'yellow',tired_quickly:true,sleepy:true,concentration:false,rejects_iron_food:false,marked_pallor:false,dizziness:false,frequent_headache:false,persistent_low_energy:false,notes:'Datos ficticios para demostración.'},
-    {id:'demo-e3',student_id:'demo-s3',created_at:new Date(Date.now()-86400000).toISOString(),level:'green',tired_quickly:false,sleepy:false,concentration:false,rejects_iron_food:false,marked_pallor:false,dizziness:false,frequent_headache:false,persistent_low_energy:false,notes:''},
-    {id:'demo-e4',student_id:'demo-s4',created_at:new Date(Date.now()-172800000).toISOString(),level:'red',tired_quickly:false,sleepy:false,concentration:false,rejects_iron_food:false,marked_pallor:true,dizziness:false,frequent_headache:false,persistent_low_energy:false,notes:'Caso ficticio para probar la prioridad de derivación.'}
-  ];
-  saveDemo();
-}
-function saveDemo() { localStorage.setItem('hh_demo_data', JSON.stringify({students,evaluations})); }
 function levelFor(v) {
   if (redSignals.some(n => Boolean(v[n]))) return 'red';
   if (yellowSignals.some(n => Boolean(v[n]))) return 'yellow';
@@ -58,9 +38,29 @@ function formatDate(v) { return new Date(v).toLocaleDateString('es-PE',{day:'2-d
 function escapeHtml(s='') { return String(s).replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg) { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),2800); }
 function showLogin() { $('loginView').classList.remove('hidden'); $('appView').classList.add('hidden'); }
+function roleLabel(role) { return ({admin:'Administrador',docente:'Docente',salud:'Personal de salud'})[role] || 'Usuario'; }
+async function loadProfile() {
+  const {data,error}=await supabase.from('profiles').select('id,role,full_name,is_active').eq('id',currentUser.id).single();
+  if(error) throw new Error('No se pudo consultar el perfil. Ejecuta la actualización SQL de usuarios. '+error.message);
+  userProfile=data;
+  if(!userProfile.is_active) throw new Error('Esta cuenta está desactivada. Contacta al administrador.');
+}
+async function finishAuthenticatedEntry() {
+  await loadProfile();
+  if(currentUser.user_metadata?.must_change_password) {
+    $('changePasswordMessage').textContent='';
+    $('changePasswordDialog').showModal();
+    return;
+  }
+  await loadData(); showApp(); subscribeRealtime();
+}
 function showApp() {
   $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
-  $('connectionLabel').textContent = demoMode ? 'Modo demostración' : 'Supabase · En tiempo real';
+  $('connectionLabel').textContent = 'Supabase · Conectado';
+  $('adminNavLink').classList.toggle('hidden', userProfile?.role !== 'admin');
+  const displayName=userProfile?.full_name || currentUser?.email?.split('@')[0] || 'Docente';
+  $('profileName').textContent=displayName; $('profileRole').textContent=roleLabel(userProfile?.role);
+  $('profileAvatar').textContent=(displayName.trim()[0]||'U').toUpperCase();
   $('todayLabel').textContent = new Date().toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'});
   renderAll(); updateLivePreview();
 }
@@ -68,8 +68,10 @@ function go(page) {
   document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
   $(page+'Page').classList.remove('hidden');
   document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
-  $('pageTitle').textContent = ({dashboard:'Resumen general',students:'Directorio de estudiantes',evaluation:'Nueva evaluación',recipes:'Recetario del Héroe'})[page];
+  if(page==='users' && userProfile?.role !== 'admin') { toast('Solo el administrador puede gestionar usuarios.'); go('dashboard'); return; }
+  $('pageTitle').textContent = ({dashboard:'Resumen general',students:'Directorio de estudiantes',evaluation:'Nueva evaluación',recipes:'Recetario del Héroe',users:'Gestión de usuarios'})[page];
   if(page==='evaluation') fillStudentSelect();
+  if(page==='users') loadManagedUsers().catch(err=>toast(err.message));
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function renderAll() { renderDashboard(); renderStudents(); renderRecipes(); fillStudentSelect(); }
@@ -167,30 +169,162 @@ function subscribeRealtime() {
     .subscribe();
 }
 
-// Login and navigation
-$('demoBtn').addEventListener('click',()=>{demoMode=true;seedDemo();showApp();});
-if(demoMode){$('demoNotice').classList.remove('hidden');$('demoBtn').classList.remove('hidden');}
-else{$('loginForm').classList.remove('hidden');}
-$('loginForm').addEventListener('submit',async ev=>{
-  ev.preventDefault(); $('authMessage').textContent='Ingresando...';
-  const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value,password:$('password').value});
-  if(error){$('authMessage').textContent=error.message;return;}
-  currentUser=data.user;
-  try{await loadData();showApp();subscribeRealtime();}catch(err){$('authMessage').textContent='No se pudieron cargar los datos: '+err.message;}
-});
-$('signupBtn').addEventListener('click',async()=>{
-  const email=$('email').value,password=$('password').value;
-  if(!email||password.length<6){$('authMessage').textContent='Ingresa un correo y una contraseña de al menos 6 caracteres.';return;}
-  $('authMessage').textContent='Creando cuenta...';
-  const {data,error}=await supabase.auth.signUp({email,password});
-  $('authMessage').textContent=error?error.message:(data.session?'Cuenta creada. Ya puedes ingresar.':'Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.');
-});
+// User administration: all privileged operations are executed by a Supabase Edge Function.
+async function callAdmin(action, payload={}) {
+  const {data,error}=await supabase.functions.invoke('admin-users',{body:{action,...payload}});
+  if(error) {
+    let detail=error.message;
+    try { const body=await error.context?.json(); if(body?.error) detail=body.error; } catch {}
+    throw new Error(detail || 'No se pudo completar la operación administrativa.');
+  }
+  if(data?.error) throw new Error(data.error);
+  return data;
+}
+function renderManagedUsers() {
+  const q=($('userSearch').value||'').trim().toLocaleLowerCase('es');
+  const status=$('userStatusFilter').value;
+  const rows=managedUsers.filter(u=>{
+    const matches=`${u.full_name||''} ${u.email||''}`.toLocaleLowerCase('es').includes(q);
+    return matches && (status==='all' || (status==='active' ? u.is_active : !u.is_active));
+  });
+  $('managedUsersCount').textContent=managedUsers.length;
+  $('activeUsersCount').textContent=managedUsers.filter(u=>u.is_active).length;
+  $('inactiveUsersCount').textContent=managedUsers.filter(u=>!u.is_active).length;
+  $('usersTable').innerHTML=rows.length?rows.map(u=>`<tr>
+    <td><div class="user-identity"><span class="user-avatar">${escapeHtml((u.full_name||u.email||'U').slice(0,1).toUpperCase())}</span><div><b>${escapeHtml(u.full_name||'Sin nombre')}</b><small>${escapeHtml(u.email||'Sin correo')}</small></div></div></td>
+    <td><select class="role-select" data-role-user="${escapeHtml(u.id)}" ${u.id===currentUser.id?'disabled title="No puedes cambiar tu propio rol aquí"':''}><option value="docente" ${u.role==='docente'?'selected':''}>Docente</option><option value="salud" ${u.role==='salud'?'selected':''}>Personal de salud</option><option value="admin" ${u.role==='admin'?'selected':''}>Administrador</option></select></td>
+    <td><span class="user-status ${u.is_active?'is-active':'is-inactive'}"><i></i>${u.is_active?'Activo':'Desactivado'}</span></td>
+    <td>${u.created_at?formatDate(u.created_at):'—'}</td>
+    <td><div class="user-row-actions"><button class="mini-action" data-user-action="reset" data-user-id="${escapeHtml(u.id)}" type="button">Restablecer clave</button><button class="mini-action ${u.is_active?'danger-action':'success-action'}" data-user-action="toggle" data-user-id="${escapeHtml(u.id)}" data-next-active="${u.is_active?'false':'true'}" type="button" ${u.id===currentUser.id?'disabled':''}>${u.is_active?'Desactivar':'Activar'}</button></div></td>
+  </tr>`).join(''):'<tr><td colspan="5" class="empty">No hay usuarios que coincidan con la búsqueda.</td></tr>';
+  $('usersFootnote').textContent=`Mostrando ${rows.length} de ${managedUsers.length} cuentas. La cuenta con la que ingresaste no puede desactivarse desde esta pantalla.`;
+}
+async function loadManagedUsers() {
+  if(userProfile?.role!=='admin') return;
+  $('usersTable').innerHTML='<tr><td colspan="5" class="empty">Cargando usuarios...</td></tr>';
+  const data=await callAdmin('list');
+  managedUsers=data.users||[]; renderManagedUsers();
+}
+function showTemporaryPassword(password,email) {
+  $('tempPasswordValue').textContent=password;
+  $('tempPasswordValue').dataset.email=email;
+  $('tempPasswordDialog').showModal();
+}
+
+// Acceso real: no existe modo de demostración ni almacenamiento local de datos.
+if (!configured || !supabase) {
+  $('configNotice').classList.remove('hidden');
+  $('loginSubmit').disabled = true;
+  $('email').disabled = true;
+  $('password').disabled = true;
+  $('authMessage').textContent = 'Primero conecta la URL y la clave pública de tu proyecto Supabase en config.js. Después podrás iniciar sesión.';
+} else {
+  $('loginForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const button = $('loginSubmit');
+    button.disabled = true;
+    button.textContent = 'Verificando acceso...';
+    $('authMessage').textContent = 'Conectando con Supabase...';
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: $('email').value.trim().toLowerCase(),
+        password: $('password').value
+      });
+      if (error) throw error;
+      currentUser = data.user;
+      await finishAuthenticatedEntry();
+    } catch (err) {
+      $('authMessage').textContent = readableAuthError(err);
+      if (currentUser) await supabase.auth.signOut();
+      currentUser = null;
+      userProfile = null;
+      showLogin();
+    } finally {
+      button.disabled = false;
+      button.innerHTML = 'Ingresar de forma segura <span>→</span>';
+    }
+  });
+}
+function readableAuthError(err) {
+  const message = String(err?.message || 'No se pudo iniciar sesión.');
+  if (/invalid login credentials/i.test(message)) return 'Correo o contraseña incorrectos. Verifica tus datos o solicita al administrador que restablezca tu contraseña.';
+  if (/email not confirmed/i.test(message)) return 'La cuenta todavía no está confirmada. Solicita al administrador que revise su estado en Supabase.';
+  if (/failed to fetch|network/i.test(message)) return 'No se pudo conectar con Supabase. Revisa la URL del proyecto y tu conexión a Internet.';
+  return message;
+}
 $('logoutBtn').addEventListener('click',async()=>{
-  if(!demoMode&&supabase){if(realtimeChannel)await supabase.removeChannel(realtimeChannel);await supabase.auth.signOut();}
-  currentUser=null;showLogin();
+  if(realtimeChannel) await supabase.removeChannel(realtimeChannel);
+  await supabase.auth.signOut();
+  currentUser=null; userProfile=null; managedUsers=[]; students=[]; evaluations=[]; showLogin();
+  $('authMessage').textContent='Sesión cerrada correctamente.';
 });
 document.querySelectorAll('.nav-link').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
+
+// User management UI
+$('addUserBtn').addEventListener('click',()=>{ $('userForm').reset(); $('userFormMessage').textContent=''; $('userDialog').showModal(); });
+$('closeUserDialog').addEventListener('click',()=> $('userDialog').close());
+$('cancelUser').addEventListener('click',()=> $('userDialog').close());
+$('refreshUsersBtn').addEventListener('click',()=>loadManagedUsers().then(()=>toast('Directorio actualizado.')).catch(e=>toast(e.message)));
+$('userSearch').addEventListener('input',renderManagedUsers);
+$('userStatusFilter').addEventListener('change',renderManagedUsers);
+$('userForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  if(userProfile?.role!=='admin') return;
+  const button=$('createUserSubmit'); button.disabled=true; button.textContent='Creando cuenta...';
+  $('userFormMessage').textContent='Creando la cuenta de forma segura en Supabase...';
+  try {
+    const result=await callAdmin('create',{email:$('newUserEmail').value.trim().toLowerCase(),full_name:$('newUserName').value.trim(),role:$('newUserRole').value});
+    $('userDialog').close();
+    showTemporaryPassword(result.temporary_password,result.user.email);
+    await loadManagedUsers();
+    toast('Cuenta creada correctamente.');
+  } catch(err) { $('userFormMessage').textContent=err.message; }
+  finally { button.disabled=false; button.innerHTML='Crear cuenta <span>→</span>'; }
+});
+$('usersTable').addEventListener('change',async ev=>{
+  const select=ev.target.closest('[data-role-user]'); if(!select) return;
+  const id=select.dataset.roleUser; const role=select.value; select.disabled=true;
+  try { await callAdmin('set_role',{user_id:id,role}); await loadManagedUsers(); toast('Rol actualizado.'); }
+  catch(err) { toast(err.message); await loadManagedUsers(); }
+  finally { select.disabled=false; }
+});
+$('usersTable').addEventListener('click',async ev=>{
+  const button=ev.target.closest('[data-user-action]'); if(!button) return;
+  const id=button.dataset.userId; const action=button.dataset.userAction; button.disabled=true;
+  try {
+    if(action==='toggle') {
+      const next=button.dataset.nextActive==='true';
+      if(!confirm(next?'¿Activar esta cuenta?':'¿Desactivar esta cuenta? El usuario perderá acceso a los datos protegidos.')) return;
+      await callAdmin('set_active',{user_id:id,is_active:next});
+      await loadManagedUsers(); toast(next?'Cuenta activada.':'Cuenta desactivada.');
+    }
+    if(action==='reset') {
+      if(!confirm('Se generará una nueva contraseña temporal. La contraseña anterior dejará de funcionar. ¿Continuar?')) return;
+      const result=await callAdmin('reset_password',{user_id:id});
+      showTemporaryPassword(result.temporary_password,result.email);
+      toast('Contraseña temporal generada.');
+    }
+  } catch(err) { toast(err.message); }
+  finally { button.disabled=false; }
+});
+$('closeTempPassword').addEventListener('click',()=> $('tempPasswordDialog').close());
+$('doneTempPassword').addEventListener('click',()=> $('tempPasswordDialog').close());
+$('copyTempPassword').addEventListener('click',async()=>{
+  try { await navigator.clipboard.writeText($('tempPasswordValue').textContent); toast('Contraseña copiada.'); }
+  catch { toast('No se pudo copiar automáticamente; selecciona la contraseña.'); }
+});
+$('changePasswordForm').addEventListener('submit',async ev=>{
+  ev.preventDefault(); const a=$('firstNewPassword').value,b=$('repeatNewPassword').value;
+  if(a.length<8){$('changePasswordMessage').textContent='La contraseña debe tener al menos 8 caracteres.';return;}
+  if(a!==b){$('changePasswordMessage').textContent='Las contraseñas no coinciden.';return;}
+  $('changePasswordMessage').textContent='Guardando...';
+  const {data,error}=await supabase.auth.updateUser({password:a,data:{...currentUser.user_metadata,must_change_password:false}});
+  if(error){$('changePasswordMessage').textContent=error.message;return;}
+  currentUser=data.user; $('changePasswordDialog').close(); $('changePasswordForm').reset();
+  try { await loadProfile(); await loadData(); showApp(); subscribeRealtime(); toast('Contraseña actualizada correctamente.'); }
+  catch(err){$('authMessage').textContent=err.message;await supabase.auth.signOut();showLogin();}
+});
 
 // Student directory and modal
 $('addStudentBtn').addEventListener('click',()=> $('studentDialog').showModal());
@@ -202,8 +336,9 @@ $('studentForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
   const item={name:$('studentName').value.trim(),age:Number($('studentAge').value),grade:$('studentGrade').value.trim(),school:$('schoolName').value.trim(),guardian_name:$('guardianName').value.trim(),guardian_phone:$('guardianPhone').value.trim()};
   if(item.age<5||item.age>10){toast('La edad debe estar entre 5 y 10 años.');return;}
-  if(demoMode){item.id='demo-'+crypto.randomUUID();item.created_at=new Date().toISOString();students.unshift(item);saveDemo();}
-  else{const {data,error}=await supabase.from('students').insert(item).select().single();if(error){toast('Error al guardar: '+error.message);return;}students.unshift(data);}
+  const {data,error}=await supabase.from('students').insert(item).select().single();
+  if(error){toast('Error al guardar: '+error.message);return;}
+  students.unshift(data);
   $('studentForm').reset();$('studentDialog').close();renderAll();toast('Estudiante registrado correctamente.');
 });
 
@@ -217,8 +352,9 @@ $('evaluationForm').addEventListener('submit',async ev=>{
   const item={student_id:studentId,notes:$('notes').value.trim()};
   allSignals.forEach(n=>item[n]=$('evaluationForm').elements[n].checked);
   item.level=levelFor(item);
-  if(demoMode){item.id='demo-'+crypto.randomUUID();item.created_at=new Date().toISOString();evaluations.unshift(item);saveDemo();}
-  else{const {data,error}=await supabase.from('evaluations').insert(item).select().single();if(error){toast('Error al guardar: '+error.message);return;}evaluations.unshift(data);}
+  const {data,error}=await supabase.from('evaluations').insert(item).select().single();
+  if(error){toast('Error al guardar: '+error.message);return;}
+  evaluations.unshift(data);
   const student=students.find(s=>s.id===studentId);showEvaluationResult(item,student);renderAll();updateLivePreview();toast('Evaluación guardada correctamente.');
 });
 
@@ -236,8 +372,13 @@ $('recipeGrid').addEventListener('click',ev=>{
 $('recipeDialog').addEventListener('click',ev=>{if(ev.target===$('recipeDialog'))$('recipeDialog').close();});
 
 async function init(){
-  if(demoMode) return;
-  const {data:{session}}=await supabase.auth.getSession();
-  if(session){currentUser=session.user;try{await loadData();showApp();subscribeRealtime();}catch(e){$('authMessage').textContent=e.message;showLogin();}}
+  if(!configured || !supabase) return;
+  const {data:{session},error}=await supabase.auth.getSession();
+  if(error){$('authMessage').textContent='No se pudo recuperar la sesión: '+error.message;return;}
+  if(session){
+    currentUser=session.user;
+    try{await finishAuthenticatedEntry();}
+    catch(e){$('authMessage').textContent=readableAuthError(e);await supabase.auth.signOut();currentUser=null;userProfile=null;showLogin();}
+  }
 }
 init();
