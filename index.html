@@ -91,7 +91,7 @@
 
       <section id="studentsPage" class="page hidden">
         <div class="section-toolbar"><div><p class="eyebrow">DIRECTORIO ESCOLAR</p><h3>Conoce a tus héroes</h3><p>Registra y consulta a los estudiantes de tu aula.</p></div><button class="btn primary" id="addStudentBtn">＋ Registrar estudiante</button></div>
-        <section class="panel directory-panel"><div class="directory-tools"><label class="search-box"><span>⌕</span><input id="studentSearch" type="search" placeholder="Buscar por nombre o grado..."></label><select id="studentFilter" class="filter-select" aria-label="Filtrar estudiantes por nivel"><option value="all">Todos los niveles</option><option value="green">Verde</option><option value="yellow">Amarillo</option><option value="red">Rojo</option><option value="pending">Sin evaluación</option></select></div><div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Edad</th><th>Grado</th><th>Apoderado</th><th>Último nivel</th></tr></thead><tbody id="studentsTable"><tr><td colspan="5" class="empty">No hay estudiantes registrados.</td></tr></tbody></table></div><div id="studentCountLabel" class="panel-footer">0 estudiantes</div></section>
+        <section class="panel directory-panel"><div class="directory-tools"><label class="search-box"><span>⌕</span><input id="studentSearch" type="search" placeholder="Buscar por nombre o grado..."></label><select id="studentFilter" class="filter-select" aria-label="Filtrar estudiantes por nivel"><option value="all">Todos los niveles</option><option value="green">Verde</option><option value="yellow">Amarillo</option><option value="red">Rojo</option><option value="pending">Sin evaluación</option></select></div><div class="table-wrap"><table class="students-table"><thead><tr><th>Estudiante</th><th>Edad</th><th>Grado</th><th>Apoderado</th><th>Último nivel</th><th>Acciones</th></tr></thead><tbody id="studentsTable"><tr><td colspan="6" class="empty">No hay estudiantes registrados.</td></tr></tbody></table></div><div id="studentCountLabel" class="panel-footer">0 estudiantes</div></section>
       </section>
 
       <section id="evaluationPage" class="page hidden">
@@ -144,6 +144,11 @@
             <div class="comment-section">
               <div class="comment-heading"><div><b>Comentario adicional</b><small>Describe brevemente el contexto de la observación.</small></div><span class="optional-chip">Opcional</span></div>
               <label class="field-wide" for="notes"><span class="sr-only">Comentario adicional</span><textarea id="notes" rows="4" maxlength="1000" placeholder="Ejemplo: se observó durante educación física... "></textarea><small class="field-hint">Evita incluir información que no sea necesaria para el seguimiento escolar.</small></label>
+            </div>
+
+            <div class="comment-section">
+              <div class="comment-heading"><div><b>Indicaciones y seguimiento</b><small>Registra acuerdos o acciones que deben realizarse después de la evaluación.</small></div><span class="optional-chip">Opcional</span></div>
+              <label class="field-wide" for="indications"><span class="sr-only">Indicaciones y seguimiento</span><textarea id="indications" rows="3" maxlength="1500" placeholder="Si lo dejas vacío, se guardará la indicación sugerida según el resultado del semáforo."></textarea><small class="field-hint">Estas indicaciones quedarán guardadas en el historial del estudiante.</small></label>
             </div>
 
             <div class="evaluation-reminder"><span>ⓘ</span><p>Marca solo lo que hayas observado o lo que el estudiante haya referido. Esta ficha orienta el seguimiento escolar y no establece un diagnóstico.</p></div>
@@ -253,6 +258,15 @@
     </form>
   </dialog>
 
+  <dialog id="studentHistoryDialog" class="modal history-modal">
+    <div class="history-modal-shell">
+      <div class="history-modal-head">
+        <div><p class="eyebrow">SEGUIMIENTO INDIVIDUAL</p><h3 id="historyTitle">Historial del estudiante</h3><p id="historySubtitle" class="muted"></p></div>
+        <button type="button" class="close-btn" id="closeStudentHistory" aria-label="Cerrar historial">×</button>
+      </div>
+      <div id="studentHistoryContent" class="history-content"></div>
+    </div>
+  </dialog>
   <dialog id="recipeDialog" class="modal recipe-modal"><div id="recipeDetail" class="recipe-detail"></div></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script>

@@ -9,6 +9,8 @@ Esta versión **no incluye modo demostración ni datos ficticios**. El acceso re
 - Gestión administrativa de usuarios: crear cuenta, asignar rol, activar/desactivar y restablecer contraseña.
 - Contraseña temporal generada en el servidor mediante una Supabase Edge Function; el usuario debe cambiarla al primer ingreso.
 - Registro de estudiantes y evaluaciones en Supabase.
+- Historial individual por estudiante: muestra todas las señales marcadas y no marcadas, observaciones, indicaciones guardadas y recetas recomendadas en cada evaluación.
+- Eliminación de estudiantes: quien registró al estudiante puede eliminarlo; el administrador puede eliminar cualquier ficha. La eliminación también borra el historial asociado.
 - Semáforo calculado automáticamente; las señales rojas tienen prioridad.
 - Recetario educativo con búsqueda y filtros.
 - Dashboard y actualizaciones en tiempo real.
@@ -20,8 +22,9 @@ En Supabase → SQL Editor, ejecuta los archivos en este orden:
 
 1. `supabase/schema.sql`
 2. `supabase/schema-users.sql`
+3. `supabase/update-student-history.sql`
 
-El segundo archivo amplía perfiles y roles, y actualiza las políticas de seguridad. No borres las tablas si ya contienen información.
+El segundo archivo amplía perfiles y roles, y actualiza las políticas de seguridad. El tercer archivo agrega los campos de indicaciones y recetas al historial y habilita la eliminación segura de estudiantes. Ejecuta la actualización nueva una sola vez; no borres las tablas ni los registros existentes.
 
 ## 2. Crear el primer administrador
 
@@ -33,6 +36,13 @@ La primera cuenta administradora debe crearse desde Supabase porque todavía no 
 4. Comprueba que la consulta de verificación muestre `role = admin` e `is_active = true`.
 
 Después podrás iniciar sesión en la web y abrir **Usuarios** para crear las demás cuentas. No necesitas usar el botón de registro público ni depender del envío de correos de confirmación para cada usuario.
+
+
+## Historial y eliminación de estudiantes
+
+En **Estudiantes**, cada fila incluye el botón **Ver historial**. Allí se muestran, de la evaluación más reciente a la más antigua, la fecha, el nivel del semáforo, las ocho señales (marcadas y no marcadas), las observaciones, las indicaciones y las recetas recomendadas con sus fotografías. Las nuevas evaluaciones guardan una copia de las recetas sugeridas para que el historial no dependa de cambios futuros en el recetario.
+
+El botón **Eliminar** aparece para quien registró al estudiante y para el administrador. Antes de confirmar, la web advierte que la eliminación es permanente y también elimina las evaluaciones asociadas. Para que el administrador pueda eliminar fichas registradas por otros usuarios, es obligatorio ejecutar `supabase/update-student-history.sql` en el SQL Editor de Supabase.
 
 ## 3. Configurar las credenciales públicas de la web
 

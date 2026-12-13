@@ -16,6 +16,16 @@ const $ = (id) => document.getElementById(id);
 const yellowSignals = ['tired_quickly', 'sleepy', 'concentration', 'rejects_iron_food'];
 const redSignals = ['marked_pallor', 'dizziness', 'frequent_headache', 'persistent_low_energy'];
 const allSignals = [...yellowSignals, ...redSignals];
+const signalLabels = {
+  tired_quickly: 'Se cansa rápidamente',
+  sleepy: 'Sueño o bostezos frecuentes',
+  concentration: 'Dificultad para concentrarse',
+  rejects_iron_food: 'Rechaza alimentos con hierro',
+  marked_pallor: 'Palidez marcada',
+  dizziness: 'Mareos',
+  frequent_headache: 'Dolor de cabeza frecuente',
+  persistent_low_energy: 'Desgano persistente'
+};
 
 const recipes = [
   {name:'Guiso de lentejas con verduras',icon:'🥘',image:"assets/recipes/Guiso de lentejas con verduras.jpeg",desc:'Lentejas cocidas con zanahoria, tomate y verduras de temporada. Acompáñalo con una fruta o alimento fuente de vitamina C.',time:'35 min',category:'Legumbres',tags:['Legumbres','Almuerzo','Vitamina C'],ingredients:['Lentejas bien cocidas','Zanahoria y tomate','Cebolla y verduras de temporada','Limón para acompañar, si corresponde'],steps:['Lava y cocina las lentejas hasta que estén suaves.','Prepara un aderezo suave con cebolla y tomate.','Agrega las verduras y las lentejas; cocina hasta integrar.','Sirve con una fruta o acompañamiento fuente de vitamina C.']},
@@ -35,6 +45,17 @@ function labelFor(level) { return ({green:'Verde · Energía óptima',yellow:'Am
 function badge(level) { return `<span class="badge ${level}">${level==='green'?'🟢':level==='yellow'?'🟡':'🔴'} ${labelFor(level)}</span>`; }
 function latestByStudent(id) { return evaluations.filter(e => e.student_id === id).sort((a,b) => new Date(b.created_at)-new Date(a.created_at))[0]; }
 function formatDate(v) { return new Date(v).toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'}); }
+function formatDateTime(v) { return new Date(v).toLocaleString('es-PE',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function defaultIndications(level) {
+  return ({
+    green: 'Continuar con el seguimiento habitual, reforzar hábitos saludables y mantener la observación escolar.',
+    yellow: 'Registrar las observaciones durante la semana, informar al apoderado y sugerir una evaluación preventiva en el establecimiento de salud.',
+    red: 'Contactar al apoderado el mismo día y priorizar la evaluación en un establecimiento de salud. No retrasar la atención por probar recetas o cambios alimentarios.'
+  })[level] || 'Mantener el seguimiento correspondiente.';
+}
+function canDeleteStudent(student) {
+  return student?.created_by === currentUser?.id || userProfile?.role === 'admin';
+}
 function escapeHtml(s='') { return String(s).replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg) { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),2800); }
 function showLogin() { $('loginView').classList.remove('hidden'); $('appView').classList.add('hidden'); }
@@ -97,8 +118,11 @@ function renderStudents() {
   });
   $('studentsTable').innerHTML = filtered.length ? filtered.map(s=>{
     const e=latestByStudent(s.id);
-    return `<tr><td><b>${escapeHtml(s.name)}</b></td><td>${s.age} años</td><td>${escapeHtml(s.grade)}</td><td>${escapeHtml(s.guardian_name||'—')}</td><td>${e?badge(e.level):'<span class="muted">Pendiente</span>'}</td></tr>`;
-  }).join('') : `<tr><td colspan="5" class="empty">${students.length?'No se encontraron estudiantes con esos filtros.':'No hay estudiantes registrados.'}</td></tr>`;
+    const deleteAction=canDeleteStudent(s)
+      ? `<button class="mini-action danger-action" type="button" data-student-action="delete" data-student-id="${s.id}">Eliminar</button>`
+      : '';
+    return `<tr><td><b>${escapeHtml(s.name)}</b></td><td>${s.age} años</td><td>${escapeHtml(s.grade)}</td><td>${escapeHtml(s.guardian_name||'—')}</td><td>${e?badge(e.level):'<span class="muted">Pendiente</span>'}</td><td><div class="student-row-actions"><button class="mini-action" type="button" data-student-action="history" data-student-id="${s.id}">Ver historial</button>${deleteAction}</div></td></tr>`;
+  }).join('') : `<tr><td colspan="6" class="empty">${students.length?'No se encontraron estudiantes con esos filtros.':'No hay estudiantes registrados.'}</td></tr>`;
   $('studentCountLabel').textContent = `${filtered.length} de ${students.length} estudiantes`;
 }
 function fillStudentSelect() {
@@ -137,19 +161,79 @@ function recommendedRecipes(level) {
   if(level==='green') return [recipes[2],recipes[0],recipes[5]];
   return [];
 }
-function recipeRecommendationMarkup(level) {
+function recipeRecommendationMarkup(level, items = recommendedRecipes(level)) {
   if(level==='red') return '<p><b>Recetas:</b> no se muestran recomendaciones como respuesta a esta alerta. Primero debe realizarse la evaluación en el establecimiento de salud.</p>';
-  const items=recommendedRecipes(level);
   return `<div class="recommendation-list"><b>Ideas de recetas para complementar una alimentación variada:</b>${items.map(r=>`<div class="recommendation-item"><img src="${r.image}" alt="" loading="lazy" decoding="async"><div><b>${escapeHtml(r.name)}</b><small>${escapeHtml(r.desc)}</small></div></div>`).join('')}</div><p class="tiny muted">Verificar alergias, tolerancia, porciones y adecuación para la edad con la familia o un profesional de nutrición. Estas recetas no diagnostican, previenen ni tratan anemia.</p>`;
+}
+function savedRecommendations(e) {
+  if(Array.isArray(e.recommended_recipes) && e.recommended_recipes.length) {
+    return e.recommended_recipes.map(item => {
+      if(typeof item === 'string') return recipes.find(r=>r.name===item) || {name:item,desc:'',image:''};
+      return item;
+    });
+  }
+  return recommendedRecipes(e.level);
 }
 function showEvaluationResult(e,s) {
   const box=$('evaluationResult'); box.className='result-box '+e.level;
   let message='';
-  if(e.level==='green') message='No se marcaron las señales de alerta contempladas en esta ficha. Mantener el refuerzo positivo, los hábitos saludables y el seguimiento habitual.';
-  if(e.level==='yellow') message='Registrar las observaciones durante la semana, informar preventivamente al apoderado y sugerir una evaluación en el establecimiento de salud.';
-  if(e.level==='red') message='Contactar al apoderado el mismo día y priorizar la derivación al establecimiento de salud para evaluación profesional. No retrasar la atención por probar recetas o cambios alimentarios.';
-  box.innerHTML=`<h4>${e.level==='green'?'🟢':e.level==='yellow'?'🟡':'🔴'} ${labelFor(e.level)}</h4><b>${escapeHtml(s?.name||'Estudiante')}</b><br>${message}${recipeRecommendationMarkup(e.level)}`;
+  if(e.level==='green') message='No se marcaron las señales de alerta contempladas en esta ficha.';
+  if(e.level==='yellow') message='Se identificaron señales de alerta temprana que requieren seguimiento y comunicación con la familia.';
+  if(e.level==='red') message='Se identificaron señales que requieren priorizar la evaluación en un establecimiento de salud.';
+  const indications=e.indications || defaultIndications(e.level);
+  box.innerHTML=`<h4>${e.level==='green'?'🟢':e.level==='yellow'?'🟡':'🔴'} ${labelFor(e.level)}</h4><b>${escapeHtml(s?.name||'Estudiante')}</b><p>${message}</p><div class="saved-indications"><b>Indicaciones y seguimiento</b><p>${escapeHtml(indications)}</p></div>${recipeRecommendationMarkup(e.level,savedRecommendations(e))}`;
   box.classList.remove('hidden'); box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderSignalHistory(e, signalNames) {
+  return signalNames.map(name => `<div class="history-signal ${e[name]?'is-marked':'is-clear'}"><span>${escapeHtml(signalLabels[name])}</span><b>${e[name]?'✓ Sí':'— No'}</b></div>`).join('');
+}
+function renderEvaluationHistory(e) {
+  const recommendations=savedRecommendations(e);
+  const indications=e.indications || defaultIndications(e.level);
+  const recipesMarkup=e.level==='red'
+    ? '<p class="history-no-recipes">No se recomendaron recetas para esta alerta. La prioridad es la evaluación en un establecimiento de salud.</p>'
+    : recommendations.length
+      ? `<div class="history-recipes">${recommendations.map(r=>`<div class="history-recipe">${r.image?`<img src="${escapeHtml(r.image)}" alt="" loading="lazy">`:''}<span>${escapeHtml(r.name||'Receta')}</span></div>`).join('')}</div>`
+      : '<p class="history-no-recipes">No hay recetas asociadas a este registro.</p>';
+  return `<article class="history-evaluation">
+    <div class="history-evaluation-head"><div><p class="eyebrow">REGISTRO DE EVALUACIÓN</p><h4>${formatDateTime(e.created_at)}</h4></div>${badge(e.level)}</div>
+    <section class="history-section"><h5>Señales de alerta temprana</h5><div class="history-signals-grid">${renderSignalHistory(e,yellowSignals)}</div></section>
+    <section class="history-section"><h5>Señales de derivación prioritaria</h5><div class="history-signals-grid">${renderSignalHistory(e,redSignals)}</div></section>
+    <section class="history-section"><h5>Observaciones registradas</h5><p>${e.notes?escapeHtml(e.notes):'<span class="muted">No se agregaron observaciones.</span>'}</p></section>
+    <section class="history-section"><h5>Indicaciones y seguimiento</h5><p>${escapeHtml(indications)}</p></section>
+    <section class="history-section"><h5>Recomendaciones del recetario</h5>${recipesMarkup}</section>
+  </article>`;
+}
+function openStudentHistory(studentId) {
+  const student=students.find(s=>s.id===studentId);
+  if(!student) { toast('No se encontró al estudiante.'); return; }
+  const history=evaluations.filter(e=>e.student_id===studentId).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  $('historyTitle').textContent=student.name;
+  $('historySubtitle').textContent=[student.age?`${student.age} años`:null,student.grade||null,student.school||null].filter(Boolean).join(' · ');
+  $('studentHistoryContent').innerHTML=`<section class="history-student-summary"><div><small>APODERADO</small><b>${escapeHtml(student.guardian_name||'No registrado')}</b></div><div><small>TELÉFONO</small><b>${escapeHtml(student.guardian_phone||'No registrado')}</b></div><div><small>EVALUACIONES</small><b>${history.length}</b></div></section>${history.length?`<div class="history-timeline">${history.map(renderEvaluationHistory).join('')}</div>`:'<div class="history-empty"><b>Aún no hay evaluaciones.</b><p>Cuando registres una evaluación para este estudiante, aparecerá aquí con sus señales, observaciones, indicaciones y recetas sugeridas.</p></div>'}`;
+  $('studentHistoryDialog').showModal();
+}
+async function deleteStudent(studentId, button) {
+  const student=students.find(s=>s.id===studentId);
+  if(!student) return;
+  if(!canDeleteStudent(student)) { toast('Solo quien registró al estudiante o un administrador puede eliminarlo.'); return; }
+  const confirmed=confirm(`¿Eliminar a ${student.name}?\n\nEsta acción eliminará permanentemente su ficha y todas las evaluaciones guardadas en su historial. No se puede deshacer.`);
+  if(!confirmed) return;
+  const originalText=button?.textContent;
+  if(button) { button.disabled=true; button.textContent='Eliminando…'; }
+  try {
+    const {data,error}=await supabase.from('students').delete().eq('id',studentId).select('id');
+    if(error) throw error;
+    if(!data?.length) throw new Error('No se eliminó el estudiante. Verifica tus permisos o ejecuta la actualización SQL incluida.');
+    students=students.filter(s=>s.id!==studentId);
+    evaluations=evaluations.filter(e=>e.student_id!==studentId);
+    renderAll();
+    toast('Estudiante e historial eliminados correctamente.');
+  } catch(err) {
+    toast('No se pudo eliminar: '+(err.message||'Error desconocido.'));
+  } finally {
+    if(button) { button.disabled=false; button.textContent=originalText||'Eliminar'; }
+  }
 }
 function updateLivePreview() {
   if(!$('evaluationForm')) return;
@@ -392,6 +476,15 @@ $('closeStudentDialog').addEventListener('click',()=> $('studentDialog').close()
 $('cancelStudent').addEventListener('click',()=> $('studentDialog').close());
 $('studentSearch').addEventListener('input',renderStudents);
 $('studentFilter').addEventListener('change',renderStudents);
+$('studentsTable').addEventListener('click',async ev=>{
+  const button=ev.target.closest('[data-student-action]');
+  if(!button) return;
+  const studentId=button.dataset.studentId;
+  if(button.dataset.studentAction==='history') openStudentHistory(studentId);
+  if(button.dataset.studentAction==='delete') await deleteStudent(studentId,button);
+});
+$('closeStudentHistory').addEventListener('click',()=> $('studentHistoryDialog').close());
+$('studentHistoryDialog').addEventListener('click',ev=>{if(ev.target===$('studentHistoryDialog'))$('studentHistoryDialog').close();});
 $('studentForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
   const item={name:$('studentName').value.trim(),age:Number($('studentAge').value),grade:$('studentGrade').value.trim(),school:$('schoolName').value.trim(),guardian_name:$('guardianName').value.trim(),guardian_phone:$('guardianPhone').value.trim()};
@@ -413,6 +506,8 @@ $('evaluationForm').addEventListener('submit',async ev=>{
   const item={student_id:studentId,notes:$('notes').value.trim()};
   allSignals.forEach(n=>item[n]=$('evaluationForm').elements[n].checked);
   item.level=levelFor(item);
+  item.indications=$('indications').value.trim() || defaultIndications(item.level);
+  item.recommended_recipes=recommendedRecipes(item.level).map(r=>({name:r.name,image:r.image,desc:r.desc}));
   const {data,error}=await supabase.from('evaluations').insert(item).select().single();
   if(error){toast('Error al guardar: '+error.message);return;}
   evaluations.unshift(data);
