@@ -128,3 +128,8 @@ heroe-del-hierro-web/
         └── admin-users/
             └── index.ts
 ```
+
+
+## Fotografías del recetario
+
+Las fotografías del recetario se almacenan en `assets/recipes/`. Cada imagen está asociada directamente a su receta en `app.js` y se muestra en las tarjetas del recetario, en el detalle de cada receta y en las recomendaciones de evaluación. Para agregar o reemplazar una fotografía, actualiza el archivo correspondiente y conserva la ruta indicada en el objeto de la receta.

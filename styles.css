@@ -485,3 +485,54 @@ td b{font-size:14px}
 @media(max-width:1120px){#evaluationPage .evaluation-layout{grid-template-columns:minmax(0,1fr)}#evaluationPage .evaluation-preview{position:static;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#evaluationPage .preview-top,#evaluationPage .preview-help{grid-column:1/-1}#evaluationPage .preview-student,#evaluationPage .live-assessment,#evaluationPage .preview-progress,#evaluationPage .preview-counts,#evaluationPage .selected-signal-panel,#evaluationPage .preview-next-step,#evaluationPage .preview-rule,#evaluationPage .preview-note{min-width:0}}
 @media(max-width:760px){#evaluationPage .evaluation-preview{grid-template-columns:minmax(0,1fr)}#evaluationPage .preview-top,#evaluationPage .preview-help{grid-column:auto}#evaluationPage .preview-live-tag{font-size:9px}#evaluationPage .live-assessment{grid-template-columns:54px minmax(0,1fr)}#evaluationPage .preview-student b{font-size:14px}#evaluationPage .preview-progress-heading b{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#evaluationPage .traffic-bulb.active,#evaluationPage .live-assessment.level-change,#evaluationPage .selected-signal,#evaluationPage .preview-live-tag i{animation:none!important}#evaluationPage .traffic-bulb,#evaluationPage .live-assessment,#evaluationPage .preview-progress-track span{transition:none!important}}
+
+
+/* Actualizaciones de recetario: fotografías proporcionadas para cada receta */
+.recipe-card .recipe-visual{
+  height:clamp(150px,18vw,205px);
+  display:block;
+  overflow:hidden;
+  position:relative;
+  padding:0;
+  background:#f1f4f6;
+  font-size:0;
+}
+.recipe-card .recipe-visual::after{display:none}
+.recipe-card .recipe-visual img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  transition:transform .35s ease;
+}
+.recipe-card:hover .recipe-visual img{transform:scale(1.035)}
+.recipe-detail-visual{
+  height:clamp(190px,32vw,250px);
+  display:block;
+  overflow:hidden;
+  padding:0;
+  background:#f1f4f6;
+}
+.recipe-detail-visual img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+.recommendation-item{align-items:center}
+.recommendation-item>img{
+  display:block;
+  flex:0 0 86px;
+  width:86px;
+  height:68px;
+  object-fit:cover;
+  border-radius:9px;
+  background:#f1f4f6;
+}
+@media(max-width:700px){
+  .recipe-card .recipe-visual{height:clamp(125px,28vw,165px)}
+  .recipe-detail-visual{height:190px}
+  .recommendation-item>img{flex-basis:74px;width:74px;height:62px}
+}
